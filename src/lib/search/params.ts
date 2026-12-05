@@ -64,7 +64,7 @@ const positiveInt = z.coerce.number().int().min(0).max(1_000_000_000);
 const slug = z.string().regex(/^[a-z0-9-]{1,60}$/);
 
 function optNumber(v: string | undefined, max = 1_000_000_000): number | undefined {
-  if (v == null || v === "") return undefined;
+  if (v == null || v === "" || v.includes("-")) return undefined;
   const parsed = positiveInt.safeParse(v.replace(/\D/g, ""));
   return parsed.success && parsed.data <= max ? parsed.data : undefined;
 }

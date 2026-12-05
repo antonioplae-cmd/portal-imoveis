@@ -1,0 +1,33 @@
+import { expect, test } from "@playwright/test";
+
+test("área logada redireciona para o login", async ({ page }) => {
+  await page.goto("/favoritos");
+  await expect(page).toHaveURL(/\/entrar\?voltar=%2Ffavoritos/);
+});
+
+test("cadastro de comprador, favorito e lista de favoritos", async ({ page }) => {
+  const email = `e2e-${Date.now()}-${Math.floor(Math.random() * 1e6)}@exemplo.invalid`;
+  await page.goto("/cadastrar");
+  await page.getByLabel("Nome completo").fill("Pessoa de Teste");
+  await page.getByLabel("E-mail").fill(email);
+  await page.getByLabel("Senha").fill("senha-segura-123");
+  await page.getByText("Li e aceito").click();
+  await page.getByRole("button", { name: "Criar conta" }).click();
+  await expect(page).toHaveURL(/\/conta/);
+  await expect(page.getByText("Comprador")).toBeVisible();
+
+  await page.goto("/busca?cidade=sao-paulo");
+  const firstCard = page.locator("article").first();
+  const title = await firstCard.locator("h3").innerText();
+  await firstCard.getByRole("button", { name: "Salvar nos favoritos" }).click();
+  await expect(firstCard.getByRole("button", { name: "Remover dos favoritos" })).toBeVisible();
+
+  await page.goto("/favoritos");
+  await expect(page.locator("article h3")).toHaveText([title]);
+});
+
+test("cadastro escolhe o perfil de proprietário pela URL", async ({ page }) => {
+  await page.goto("/cadastrar?perfil=proprietario");
+  await expect(page.getByRole("radio", { name: /Sou proprietário/ })).toBeChecked();
+  await expect(page.getByText("O plano Proprietário permite 1 anúncio ativo")).toBeVisible();
+});

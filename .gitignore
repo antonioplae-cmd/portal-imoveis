@@ -41,3 +41,9 @@ yarn-error.log*
 next-env.d.ts
 
 !.env.example
+
+# testes
+/test-results
+/playwright-report
+/supabase/.temp
+/supabase/.branches

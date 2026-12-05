@@ -67,7 +67,7 @@ export function ListingCard({ listing: l, favorite = false, vitrineSlug, priorit
             {l.title}
           </Link>
         </h3>
-        <p className="text-sm text-muted">
+        <p className="text-sm text-muted" data-field="location">
           {l.neighborhood_name}, {l.city_name}
         </p>
         <ul className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink" aria-label="Características">

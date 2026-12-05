@@ -49,7 +49,7 @@ export function SearchFilters({ filters: f, cities, neighborhoods }: Props) {
 
   return (
     <form action="/busca" method="get" className="border-b border-line bg-white" role="search" aria-label="Filtros da busca">
-      <div className="mx-auto flex max-w-[1600px] flex-wrap items-end gap-3 px-4 py-3">
+      <div className="mx-auto flex max-w-[1600px] flex-wrap items-end gap-2 px-4 py-3 sm:gap-3">
         <div role="radiogroup" aria-label="Finalidade" className="inline-flex rounded-lg bg-surface p-1">
           {(["venda", "aluguel"] as const).map((p) => (
             <label key={p} className="cursor-pointer">
@@ -68,7 +68,7 @@ export function SearchFilters({ filters: f, cities, neighborhoods }: Props) {
           ))}
         </div>
 
-        <label className="min-w-40 text-sm font-medium">
+        <label className="min-w-36 flex-1 text-sm font-medium sm:min-w-40 sm:flex-none">
           <span className="sr-only">Cidade</span>
           <select name="cidade" defaultValue={f.city} className={field + " mt-0"} onChange={(e) => {
             const form = e.currentTarget.form!;
@@ -81,7 +81,7 @@ export function SearchFilters({ filters: f, cities, neighborhoods }: Props) {
           </select>
         </label>
 
-        <label className="min-w-48 flex-1 text-sm font-medium sm:max-w-xs">
+        <label className="hidden min-w-48 flex-1 text-sm font-medium sm:block sm:max-w-xs">
           <span className="sr-only">Palavra-chave</span>
           <input name="q" defaultValue={f.q} placeholder="Ex.: varanda, metrô, piscina" className={field + " mt-0"} />
         </label>
@@ -174,7 +174,7 @@ export function SearchFilters({ filters: f, cities, neighborhoods }: Props) {
             ))}
           </select>
         </label>
-        <button className="h-11 rounded-lg bg-accent-400 px-5 text-sm font-bold text-ink hover:bg-accent-300">Buscar</button>
+        <button className="hidden h-11 rounded-lg bg-accent-400 px-5 text-sm font-bold text-ink hover:bg-accent-300 sm:block">Buscar</button>
       </div>
     </form>
   );

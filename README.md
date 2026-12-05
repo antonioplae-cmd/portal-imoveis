@@ -1,36 +1,70 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# [NOME DA PLATAFORMA]: portal de imóveis por assinatura
 
-## Getting Started
+MVP de um portal de imóveis no modelo de assinatura: corretores, imobiliárias e proprietários pagam um valor fixo para anunciar, compradores navegam de graça e investidores assinam alertas de oportunidades.
 
-First, run the development server:
+- Especificação: [`PROMPT_SITE.md`](./PROMPT_SITE.md)
+- Plano, esquema do banco e decisões: [`docs/FASE_0_PLANO.md`](./docs/FASE_0_PLANO.md)
+- Para trocar o nome do site: `src/config/site.ts` (`SITE.name`)
+
+## Rodar no seu computador
+
+Pré-requisitos: Node.js 22+, Docker Desktop aberto.
 
 ```bash
+npm install
+npm run setup:local   # sobe o Supabase local, cria as tabelas e os 200 imóveis de exemplo
+cp .env.example .env.local   # depois preencha com as chaves que o comando acima mostrou
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abra http://localhost:3000.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+O `npm run setup:local` mostra no final a `PUBLISHABLE_KEY` e a `SECRET_KEY` do Supabase local. Copie-as para o `.env.local` junto com:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321
+DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres
+```
 
-## Learn More
+### Logins de exemplo (senha `exemplo123`)
 
-To learn more about Next.js, take a look at the following resources:
+| E-mail | Perfil |
+| --- | --- |
+| `comprador@exemplo.invalid` | Comprador |
+| `ana@exemplo.invalid` | Corretora (plano Topo) |
+| `karina@exemplo.invalid` | Imobiliária |
+| `paulo@exemplo.invalid` | Proprietário |
+| `investidor@exemplo.invalid` | Investidor |
+| `admin@exemplo.invalid` | Administrador |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Painel do banco (Supabase Studio): http://127.0.0.1:54323 · E-mails de teste: http://127.0.0.1:54324
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Comandos
 
-## Deploy on Vercel
+| Comando | O que faz |
+| --- | --- |
+| `npm run dev` | Site em modo desenvolvimento |
+| `npm test` | Testes de lógica (Vitest) |
+| `npm run test:db` | Testes de segurança do banco (RLS); precisa do Supabase local com o seed |
+| `npm run e2e` | Testes de fluxo no navegador (Playwright), desktop e celular |
+| `npm run typecheck` / `npm run lint` | Tipos e lint |
+| `npm run seed` | Recria os dados de exemplo |
+| `npm run seed:clear` | Apaga todos os dados de exemplo |
+| `npm run db:reset` | Recria o banco local a partir das migrações |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Estrutura
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+supabase/migrations/   tabelas, RLS, busca e dados de referência (SQL)
+scripts/               seed e gerador de fotos ilustrativas
+src/config/            nome do site, regras de negócio
+src/lib/domain/        regras puras (ordenação por faixas etc.), testadas com Vitest
+src/lib/data/          consultas ao banco (servidor)
+src/app/(site)/        páginas do portal
+src/app/c/[slug]/      vitrine exclusiva do corretor (sem concorrentes)
+tests/                 unit (Vitest), db (RLS) e e2e (Playwright)
+```
+
+## Dados de exemplo
+
+Todos os dados criados pelo seed são fictícios e marcados: `is_sample = true`, títulos com `[EXEMPLO]`, e-mails `@exemplo.invalid` e fotos ilustrativas geradas por código com a marca "IMAGEM ILUSTRATIVA · EXEMPLO". O seed se recusa a rodar contra um projeto remoto do Supabase.
