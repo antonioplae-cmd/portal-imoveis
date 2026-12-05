@@ -47,3 +47,6 @@ next-env.d.ts
 /playwright-report
 /supabase/.temp
 /supabase/.branches
+
+# cópias de segurança geradas fora do git
+/portal-imoveis.zip
