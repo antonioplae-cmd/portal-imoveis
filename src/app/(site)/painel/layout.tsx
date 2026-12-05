@@ -11,7 +11,7 @@ export default async function PanelLayout({ children }: LayoutProps<"/painel">) 
       <aside>
         <p className="hidden text-xs font-semibold uppercase tracking-wide text-muted lg:block">Painel</p>
         <p className="mb-3 hidden truncate font-semibold lg:block">{adv.displayName}</p>
-        <PanelNav kind={adv.kind} />
+        <PanelNav kind={adv.kind} showTeam={!!adv.broker?.agency_id} />
         {adv.kind === "broker" && adv.broker?.creci_status === "approved" && (
           <Link href={`/c/${adv.broker.slug}`} className="mt-4 hidden text-sm font-semibold text-brand-700 underline lg:block">Ver minha vitrine</Link>
         )}

@@ -23,6 +23,7 @@ const NAV = [
   { href: "/busca?finalidade=aluguel", label: "Alugar" },
   { href: "/cadastrar?perfil=corretor", label: "Para corretores" },
   { href: "/cadastrar?perfil=proprietario", label: "Anunciar meu imóvel" },
+  { href: "/planos", label: "Planos" },
 ];
 
 export async function Header() {

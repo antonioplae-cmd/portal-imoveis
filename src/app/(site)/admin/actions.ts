@@ -39,12 +39,20 @@ export async function reviewCreci(formData: FormData) {
     .eq("profile_id", d.profileId)
     .select("display_name, creci, creci_uf")
     .single();
+  // Programa Fundador: os primeiros corretores aprovados ganham o Destaque (o banco garante o limite de vagas)
+  let founder: { granted: boolean; until?: string } = { granted: false };
+  if (d.decision === "approve" && broker) {
+    const { data, error } = await db.rpc("grant_founder", { p_profile: d.profileId });
+    if (error) console.error("[fundador]", error);
+    else founder = data as typeof founder;
+  }
+
   await db.from("audit_log").insert({
     actor_id: admin.id,
     action: d.decision === "approve" ? "creci_approved" : "creci_rejected",
     target_table: "brokers",
     target_id: d.profileId,
-    details: { reason: d.reason ?? null, creci: broker?.creci, uf: broker?.creci_uf },
+    details: { reason: d.reason ?? null, creci: broker?.creci, uf: broker?.creci_uf, founder: founder.granted },
   });
 
   const to = await emailOf(d.profileId);
@@ -56,7 +64,11 @@ export async function reviewCreci(formData: FormData) {
       subject: d.decision === "approve" ? "Seu CRECI foi verificado" : "Não conseguimos verificar seu CRECI",
       text:
         d.decision === "approve"
-          ? `Olá, ${broker?.display_name}. Seu CRECI foi verificado e seus anúncios já podem entrar no ar.\n\n${SITE.url}/painel`
+          ? `Olá, ${broker?.display_name}. Seu CRECI foi verificado e seus anúncios já podem entrar no ar.` +
+            (founder.granted && founder.until
+              ? `\n\nVocê está entre os primeiros corretores do Programa Fundador: o plano Destaque é seu, grátis, até ${new Date(founder.until).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}. Não pedimos cartão.`
+              : "") +
+            `\n\n${SITE.url}/painel`
           : `Olá, ${broker?.display_name}. Não conseguimos verificar seu CRECI. Motivo: ${d.reason}\n\nCorrija e envie de novo em ${SITE.url}/painel/cadastro`,
     });
   }

@@ -339,14 +339,14 @@ async function main() {
       if (a.key === "karina") {
         await db.query(
           `insert into public.subscriptions (agency_id, plan_id, audience, status, provider, current_period_end)
-           values ($1, 'imobiliaria', 'broker', 'active', 'sample', now() + interval '30 days')`,
+           values ($1, 'imobiliaria', 'broker', 'active', 'sample', null)`,
           [agencyId],
         );
       }
     } else {
       await db.query(
         `insert into public.subscriptions (profile_id, plan_id, audience, status, provider, current_period_end)
-         values ($1, $2, $3, 'active', 'sample', now() + interval '30 days')`,
+         values ($1, $2, $3, 'active', 'sample', null)`,
         [id, a.plan, a.kind === "owner" ? "owner" : "broker"],
       );
     }

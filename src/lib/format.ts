@@ -40,3 +40,10 @@ export function slugify(value: string): string {
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 }
+
+/** Data no horário de Brasília (dd/mm/aaaa) */
+export function formatDate(value: Date | string | null | undefined): string {
+  if (!value) return "";
+  const d = typeof value === "string" ? new Date(value.length === 10 ? `${value}T12:00:00-03:00` : value) : value;
+  return d.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
+}

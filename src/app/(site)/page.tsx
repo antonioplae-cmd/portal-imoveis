@@ -3,6 +3,8 @@ import { SITE } from "@/config/site";
 import { activeCount, favoriteIds, featuredListings, getCities, getNeighborhoods, recentListings } from "@/lib/data/listings";
 import { HeroSearch } from "@/components/search/HeroSearch";
 import { ListingCard } from "@/components/listing/ListingCard";
+import { FounderCounter } from "@/components/plans/FounderCounter";
+import { RULES } from "@/config/rules";
 import { IconCheck, IconPhone, IconShare, IconShield } from "@/components/ui/icons";
 
 export default async function HomePage({ searchParams }: PageProps<"/">) {
@@ -97,10 +99,15 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
             <h2 className="mt-2 text-2xl font-bold">Anuncie sem pagar por lead</h2>
             <p className="mt-2 text-brand-100">
               Assinatura mensal com preço fixo, plano gratuito para começar e leads com telefone confirmado.
+              Programa Fundador: os {RULES.founderSlots} primeiros corretores verificados ganham o plano Destaque por {RULES.founderMonths} meses.
             </p>
-            <Link href="/cadastrar?perfil=corretor" className="mt-6 inline-block rounded-lg bg-accent-400 px-5 py-3 font-bold text-ink hover:bg-accent-300">
-              Começar grátis
-            </Link>
+            <div className="mt-5"><FounderCounter tone="dark" /></div>
+            <div className="mt-6 flex flex-wrap items-center gap-4">
+              <Link href="/cadastrar?perfil=corretor" className="inline-block rounded-lg bg-accent-400 px-5 py-3 font-bold text-ink hover:bg-accent-300">
+                Começar grátis
+              </Link>
+              <Link href="/planos" className="font-semibold text-white underline">Ver planos</Link>
+            </div>
           </div>
           <div className="rounded-2xl border border-line bg-surface p-8">
             <p className="text-sm font-semibold uppercase tracking-wide text-brand-700">Para proprietários</p>

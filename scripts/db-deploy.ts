@@ -12,6 +12,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { databaseUrl, pgClient } from "./db-connection";
+import { PLANS } from "../src/config/plans";
 
 config({ path: ".env.local" });
 
@@ -59,6 +60,23 @@ async function main() {
       }
     }
     console.log(count ? `[db-deploy] ${count} migração(ões) aplicada(s).` : "[db-deploy] Banco já está atualizado.");
+
+    // Planos: src/config/plans.ts é a fonte da verdade
+    for (const p of PLANS) {
+      await db.query(
+        `insert into public.plans (id, audience, name, price_cents, max_active_listings, weekly_boosts, boost_band,
+           feed_videos, feed_priority, max_seats, max_cities, alert_frequency, sort_order, active)
+         values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, true)
+         on conflict (id) do update set audience = excluded.audience, name = excluded.name,
+           price_cents = excluded.price_cents, max_active_listings = excluded.max_active_listings,
+           weekly_boosts = excluded.weekly_boosts, boost_band = excluded.boost_band, feed_videos = excluded.feed_videos,
+           feed_priority = excluded.feed_priority, max_seats = excluded.max_seats, max_cities = excluded.max_cities,
+           alert_frequency = excluded.alert_frequency, sort_order = excluded.sort_order, active = true`,
+        [p.id, p.audience, p.name, p.priceCents, p.maxActiveListings, p.weeklyBoosts, p.boostBand,
+         p.feedVideos, p.feedPriority, p.maxSeats, p.maxCities, p.alertFrequency, p.sortOrder],
+      );
+    }
+    console.log(`[db-deploy] ${PLANS.length} planos sincronizados.`);
 
     if (process.env.SEED_SAMPLE_DATA === "1") {
       const { rows } = await db.query("select count(*)::int as n from public.listings where is_sample");

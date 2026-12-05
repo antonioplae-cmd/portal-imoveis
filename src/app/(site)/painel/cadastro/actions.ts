@@ -193,17 +193,7 @@ export async function submitOwner(_: FormState, formData: FormData): Promise<For
     user_agent: await requestUserAgent(),
   });
 
-  // Enquanto o pagamento não está ligado (Fase 3), o plano Proprietário entra como período de teste
-  if (!process.env.ASAAS_API_KEY) {
-    await db.from("subscriptions").insert({
-      profile_id: adv.user.id,
-      plan_id: "proprietario",
-      audience: "owner",
-      status: "trialing",
-      provider: "preview",
-      current_period_end: new Date(Date.now() + 30 * 86400_000).toISOString(),
-    });
-  }
   revalidatePath("/painel", "layout");
-  redirect("/painel?cadastro=proprietario");
+  // Próximo passo: assinar o plano Proprietário (o anúncio só vai ao ar com o plano ativo)
+  redirect("/assinar/proprietario");
 }

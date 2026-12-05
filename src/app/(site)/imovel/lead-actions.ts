@@ -126,11 +126,18 @@ async function createLead(
   const user = await getCurrentUser();
   const since = new Date(Date.now() - LEAD_RULES.dedupDays * 86400_000).toISOString();
 
+  // Imobiliária com rodízio: o banco escolhe o corretor que recebe o contato
+  let recipient = listing.advertiser_id;
+  if (listing.agency_id) {
+    const { data: picked } = await db.rpc("pick_lead_recipient", { p_listing: listing.id, p_phone: d.phone });
+    if (typeof picked === "string") recipient = picked;
+  }
+
   const [{ data: previous }, { data: brokerPhone }] = await Promise.all([
     db
       .from("leads")
       .select("id")
-      .eq("advertiser_id", listing.advertiser_id)
+      .eq("advertiser_id", recipient)
       .eq("buyer_phone_e164", d.phone)
       .is("duplicate_of", null)
       .gte("created_at", since)
@@ -145,7 +152,7 @@ async function createLead(
     .from("leads")
     .insert({
       listing_id: listing.id,
-      advertiser_id: listing.advertiser_id,
+      advertiser_id: recipient,
       agency_id: listing.agency_id,
       buyer_profile_id: user?.id ?? null,
       buyer_name: d.name,
@@ -153,7 +160,7 @@ async function createLead(
       phone_verified_at: now,
       message: d.message || null,
       duplicate_of: previous?.id ?? null,
-      sender_is_broker: !!brokerPhone && brokerPhone.id !== listing.advertiser_id,
+      sender_is_broker: !!brokerPhone && brokerPhone.id !== listing.advertiser_id && brokerPhone.id !== recipient,
       source: d.source,
     })
     .select("id")
@@ -182,11 +189,11 @@ async function createLead(
   ]);
 
   if (!listing.is_sample && !previous) {
-    const { data: adv } = await db.auth.admin.getUserById(listing.advertiser_id);
+    const { data: adv } = await db.auth.admin.getUserById(recipient);
     if (adv.user?.email) {
       await sendEmail({
         to: adv.user.email,
-        profileId: listing.advertiser_id,
+        profileId: recipient,
         template: "new_lead",
         payload: { lead_id: lead.id },
         subject: `Novo contato: ${d.name}`,

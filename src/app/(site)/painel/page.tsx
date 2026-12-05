@@ -62,7 +62,9 @@ export default async function PanelHome({ searchParams }: PageProps<"/painel">) 
             {adv.kind === "broker" ? "O plano Grátis é liberado assim que o CRECI for aprovado." : "Você ainda não tem um plano ativo."}
           </p>
         )}
-        <p className="mt-2 text-xs text-muted">Troca de plano e pagamento chegam na próxima fase.</p>
+        <Link href="/painel/assinatura" className="mt-3 inline-block text-sm font-semibold text-brand-700 underline">
+          {plan && plan.id !== "gratis" ? "Ver assinatura" : "Ver planos"}
+        </Link>
       </section>
 
       {!!drafts && (

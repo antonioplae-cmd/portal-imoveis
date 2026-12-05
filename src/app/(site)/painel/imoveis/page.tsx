@@ -44,8 +44,18 @@ export default async function MyListingsPage({ searchParams }: PageProps<"/paine
   const canBoost = !!plan && plan.weekly_boosts > summary.boosts_used && plan.boost_band !== "none";
   const blocker = publishBlocker(adv);
 
+  const limitPaused = all.filter((l) => l.status === "paused" && l.paused_reason === "plan_limit").length;
+
   return (
     <div className="space-y-5">
+      {sp.limite === "ok" && <p role="status" className="rounded-lg bg-brand-50 px-4 py-3 text-brand-900">Escolha salva.</p>}
+      {limitPaused > 0 && (
+        <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          {limitPaused === 1 ? "1 anúncio está pausado" : `${limitPaused} anúncios estão pausados`} porque passaram do limite do plano.{" "}
+          <Link href="/painel/assinatura/limite" className="font-semibold underline">Escolher quais ficam no ar</Link> ou{" "}
+          <Link href="/painel/assinatura" className="font-semibold underline">trocar de plano</Link>.
+        </p>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{adv.kind === "owner" ? "Meu imóvel" : "Meus imóveis"}</h1>
         <Link href="/painel/imoveis/novo" className={primaryButton}>Cadastrar imóvel</Link>

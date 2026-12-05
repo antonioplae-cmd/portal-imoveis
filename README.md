@@ -30,6 +30,17 @@ MVP de um portal de imóveis no modelo de assinatura: corretores, imobiliárias 
   - na versão de teste o código aparece na tela, porque SMS/WhatsApp ainda não está ligado.
 - **Painel:** visão geral, meus imóveis (publicar, destacar, confirmar, pausar, vendido/alugado), contatos e estatísticas por dia e por imóvel.
 
+**Fase 3, assinaturas:**
+- **Planos** em `src/config/plans.ts` (fonte da verdade; o deploy copia para a tabela `plans`) e página pública `/planos` com o contador real do Programa Fundador.
+- **Checkout** pela página de cobrança do Asaas (cartão, Pix ou boleto). O site nunca recebe dados de cartão. Sem `ASAAS_API_KEY`, a versão de teste usa um **pagamento simulado** (`/assinar/simulado/...`) que passa pelo mesmo processamento do webhook.
+- **Webhook** `POST /api/webhooks/asaas`: confere o header `asaas-access-token`, processa cada evento uma vez só e ativa, renova ou marca atraso (5 dias de tolerância).
+- **Troca de plano:** plano maior vale ao pagar; plano menor fica agendado para o fim do período pago. **Cancelamento** mantém o plano até o fim do período.
+- **Limite no rebaixamento:** ao vencer, os anúncios mais antigos acima do limite são pausados; o anunciante escolhe quais manter em `/painel/assinatura/limite`. Com um plano maior, eles voltam sozinhos.
+- **Programa Fundador:** ao aprovar o CRECI, os 100 primeiros recebem o Destaque por 3 meses (trava no banco). Aviso por e-mail 7 dias antes do fim; depois, Grátis.
+- **Imobiliária:** o plano cria a imobiliária; `/painel/equipe` convida corretores por e-mail (até 10 vagas), remove e liga o rodízio de contatos.
+- **Proprietário** assina o plano de R$ 39 logo após o cadastro, com o mesmo CPF. **Investidor** já pode assinar em `/investidor/assinatura` (os alertas chegam na Fase 4).
+- Job diário `/api/cron/assinaturas`: ativa trocas agendadas, encerra assinaturas vencidas e envia o aviso do Fundador.
+
 ## Publicar na internet (Vercel + Supabase)
 
 1. Crie o projeto na Vercel importando este repositório.
@@ -43,6 +54,15 @@ MVP de um portal de imóveis no modelo de assinatura: corretores, imobiliárias 
 5. No Supabase, em **Authentication → URL Configuration**, coloque o endereço da Vercel como Site URL.
 
 A faixa "Versão de teste" e o bloqueio do Google ficam ligados até `NEXT_PUBLIC_SITE_MODE=production`.
+
+### Ligar o Asaas (sandbox)
+
+1. Em sandbox.asaas.com, vá em **Integrações → Chave de API** e gere a chave.
+2. Na Vercel, adicione `ASAAS_API_KEY` (a chave), `ASAAS_API_URL=https://sandbox.asaas.com/api/v3` e `ASAAS_WEBHOOK_TOKEN` (um texto aleatório de 32 a 255 caracteres, sem espaços). Faça um novo deploy.
+3. No Asaas, em **Integrações → Webhooks**, crie um webhook com a URL `https://SEU-SITE/api/webhooks/asaas`, o mesmo token em "Token de autenticação", envio sequencial e os eventos de cobrança (`PAYMENT_*`) e de assinatura (`SUBSCRIPTION_DELETED`, `SUBSCRIPTION_INACTIVATED`).
+4. Teste assinando um plano e pagando na página do Asaas com os dados de teste do sandbox.
+
+Para produção, troque a chave e a URL (`https://api.asaas.com/v3`) e defina `NEXT_PUBLIC_SITE_MODE=production` (isso também desliga o pagamento simulado).
 
 ## Rodar no seu computador
 

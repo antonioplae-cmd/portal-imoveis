@@ -15,6 +15,7 @@ export function Footer() {
             <li><Link className="hover:text-ink" href="/busca?finalidade=venda">Imóveis à venda</Link></li>
             <li><Link className="hover:text-ink" href="/busca?finalidade=aluguel">Imóveis para alugar</Link></li>
             <li><Link className="hover:text-ink" href="/como-ordenamos">Como ordenamos os anúncios</Link></li>
+            <li><Link className="hover:text-ink" href="/planos">Planos e preços</Link></li>
           </ul>
         </div>
         <div>

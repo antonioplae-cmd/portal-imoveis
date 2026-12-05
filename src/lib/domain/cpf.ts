@@ -20,3 +20,22 @@ export function maskCpf(value: string): string {
   const d = normalizeCpf(value);
   return d.length === 11 ? `***.${d.slice(3, 6)}.***-**` : "";
 }
+
+/** Confere os dígitos verificadores do CNPJ (14 dígitos) */
+export function isValidCnpj(value: string): boolean {
+  const cnpj = normalizeCpf(value);
+  if (cnpj.length !== 14 || /^(\d)\1{13}$/.test(cnpj)) return false;
+  const digit = (len: number) => {
+    const weights = len === 12 ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2] : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+    const sum = weights.reduce((acc, w, i) => acc + Number(cnpj[i]) * w, 0);
+    const rest = sum % 11;
+    return rest < 2 ? 0 : 11 - rest;
+  };
+  return digit(12) === Number(cnpj[12]) && digit(13) === Number(cnpj[13]);
+}
+
+/** CPF (pessoa física) ou CNPJ (empresa) */
+export function isValidCpfCnpj(value: string): boolean {
+  const d = normalizeCpf(value);
+  return d.length === 11 ? isValidCpf(d) : isValidCnpj(d);
+}

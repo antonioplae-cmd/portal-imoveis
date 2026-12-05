@@ -6,9 +6,9 @@ import { getCurrentUser, ROLE_LABEL } from "@/lib/data/auth";
 export const metadata: Metadata = { title: "Minha conta", robots: { index: false } };
 
 const NEXT_STEPS: Record<string, { text: string; phase: string }> = {
-  broker: { text: "Planos pagos, troca de plano e Programa Fundador", phase: "Fase 3" },
-  agency_admin: { text: "Equipe de corretores e distribuição de leads", phase: "Fase 3" },
-  owner: { text: "Pagamento da assinatura do plano Proprietário", phase: "Fase 3" },
+  broker: { text: "Selo de preço comparado com o bairro e feed de vídeos", phase: "Fases 4 e 5" },
+  agency_admin: { text: "Selo de preço comparado com o bairro e feed de vídeos", phase: "Fases 4 e 5" },
+  owner: { text: "Selo de preço comparado com o bairro", phase: "Fase 4" },
   investor: { text: "Oportunidades abaixo da média e alertas", phase: "Fase 4" },
   admin: { text: "Métricas, denúncias, duplicados e leads contestados", phase: "Fase 5" },
   buyer: { text: "Buscas salvas e alertas por e-mail", phase: "Fase 4" },
@@ -41,6 +41,10 @@ export default async function AccountPage({ searchParams }: PageProps<"/conta">)
           Ir para a administração →
         </Link>
       )}
+      <Link href="/investidor/assinatura" className="mt-3 block rounded-xl border border-line p-5 hover:border-brand-300">
+        <span className="font-semibold">Assinatura de investidor</span>
+        <span className="mt-1 block text-sm text-muted">Alertas de imóveis abaixo da média do bairro.</span>
+      </Link>
       <div className="mt-6 rounded-xl bg-surface p-5">
         <p className="font-semibold">Em construção para o seu perfil</p>
         <p className="mt-1 text-sm text-muted">{next.text} ({next.phase}).</p>

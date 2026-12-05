@@ -8,14 +8,17 @@ const ITEMS = [
   { href: "/painel/imoveis", label: "Meus imóveis" },
   { href: "/painel/leads", label: "Contatos" },
   { href: "/painel/estatisticas", label: "Estatísticas" },
+  { href: "/painel/assinatura", label: "Assinatura" },
+  { href: "/painel/equipe", label: "Equipe" },
   { href: "/painel/cadastro", label: "Meu cadastro" },
 ];
 
-export function PanelNav({ kind }: { kind: "broker" | "owner" }) {
+export function PanelNav({ kind, showTeam }: { kind: "broker" | "owner"; showTeam: boolean }) {
   const path = usePathname();
+  const items = ITEMS.filter((i) => i.href !== "/painel/equipe" || showTeam);
   return (
     <nav aria-label="Painel" className="-mx-4 flex gap-1 overflow-x-auto border-b border-line px-4 pb-2 lg:mx-0 lg:flex-col lg:border-0 lg:px-0">
-      {ITEMS.map((item) => {
+      {items.map((item) => {
         const active = item.href === "/painel" ? path === "/painel" : path.startsWith(item.href);
         return (
           <Link

@@ -281,7 +281,7 @@ Consentimentos versionados; página "Meus dados" com exportação (JSON) e exclu
 `/admin` métricas (5), `/admin/creci` fila (2, para destravar o fundador), `/admin/anuncios` moderação (5), `/admin/denuncias` (5), `/admin/duplicados` (5), `/admin/leads-contestados` (5), `/admin/usuarios` (5), `/admin/planos` (5).
 
 ### APIs e jobs
-`POST /api/otp/send`, `POST /api/otp/verify` (2) · `POST /api/webhooks/asaas` (3) · `POST /api/ai/listing-copy` (2) · `POST /api/events` (1) · `/api/cron/expire-listings` diário, `/api/cron/price-stats` diário, `/api/cron/alerts-daily` diário, `/api/cron/alerts-immediate` a cada 5 min, `/api/cron/founder-expiry` diário (3-4).
+`POST /api/otp/send`, `POST /api/otp/verify` (2) · `POST /api/webhooks/asaas` (3) · `POST /api/ai/listing-copy` (2) · `POST /api/events` (1) · `/api/cron/expire-listings` diário, `/api/cron/price-stats` diário, `/api/cron/alerts-daily` diário, `/api/cron/alerts-immediate` a cada 5 min, `/api/cron/assinaturas` diário: trocas agendadas, vencimentos e fim do Fundador (3).
 
 ---
 

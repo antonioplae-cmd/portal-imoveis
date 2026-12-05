@@ -80,6 +80,11 @@ test("corretor: cadastro com CRECI, aprovação, anúncio com IA, publicação, 
   await expect(item).toHaveCount(0);
   await admin.ctx.close();
 
+  // Programa Fundador: os primeiros aprovados ganham o Destaque por 3 meses
+  await page.goto("/painel/assinatura");
+  await expect(page.getByTestId("current-plan")).toHaveText("Destaque");
+  await expect(page.getByText(/Programa Fundador: grátis até/)).toBeVisible();
+
   // 3. Cadastro do imóvel em etapas
   await page.goto("/painel/imoveis/novo");
   await page.locator("#conteudo").getByText("Apartamento", { exact: true }).click();
@@ -165,11 +170,22 @@ test("proprietário: cadastro com CPF, anúncio vai para revisão e admin aprova
   await page.getByText("Declaro que sou proprietário").click();
   await page.getByRole("button", { name: "Concluir cadastro" }).click();
   await expect(page.getByText("CPF inválido. Confira os números.")).toBeVisible();
-  await page.getByLabel("CPF").fill(cpf());
+  const ownerCpf = cpf();
+  await page.getByLabel("CPF").fill(ownerCpf);
   await page.getByText("Declaro que sou proprietário").check();
   await page.getByRole("button", { name: "Concluir cadastro" }).click();
-  await expect(page).toHaveURL(/\/painel\?cadastro=proprietario/);
-  await expect(page.getByText("Proprietário").first()).toBeVisible();
+
+  // Assinatura do plano Proprietário (pagamento simulado nos testes)
+  await expect(page).toHaveURL(/\/assinar\/proprietario/);
+  await page.getByLabel("CPF").fill(cpf());
+  await page.getByRole("button", { name: "Ir para o pagamento" }).click();
+  await expect(page.getByText("Use o mesmo CPF informado no cadastro de proprietário.")).toBeVisible();
+  await page.getByLabel("CPF").fill(ownerCpf);
+  await page.getByRole("button", { name: "Ir para o pagamento" }).click();
+  await expect(page).toHaveURL(/\/assinar\/simulado\//);
+  await page.getByRole("button", { name: "Pagar (simulação)" }).click();
+  await expect(page).toHaveURL(/\/painel\/assinatura\?checkout=pago/);
+  await expect(page.getByTestId("current-plan")).toHaveText("Proprietário");
 
   // Anúncio mínimo direto pelas etapas
   await page.goto("/painel/imoveis/novo");
