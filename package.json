@@ -17,7 +17,9 @@
     "seed": "tsx scripts/seed.ts",
     "seed:clear": "tsx scripts/seed.ts --clear",
     "setup:local": "supabase start && supabase db reset && tsx scripts/seed.ts",
-    "test:db": "vitest run --config vitest.db.config.mts"
+    "test:db": "vitest run --config vitest.db.config.mts",
+    "vercel-build": "tsx scripts/db-deploy.ts && next build",
+    "db:deploy": "tsx scripts/db-deploy.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

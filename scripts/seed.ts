@@ -9,22 +9,24 @@
  * Nunca rode em produção.
  */
 import { config } from "dotenv";
-import { Client } from "pg";
+import { pgClient } from "./db-connection";
 import { createClient } from "@supabase/supabase-js";
 import { renderWebp, TEMPLATES, type Template } from "./sample-images";
 
 config({ path: ".env.local" });
 
-const DATABASE_URL = need("DATABASE_URL");
+const DATABASE_URL = need("DATABASE_URL", "POSTGRES_URL", "POSTGRES_URL_NON_POOLING");
 const SUPABASE_URL = need("NEXT_PUBLIC_SUPABASE_URL");
-const SECRET_KEY = need("SUPABASE_SECRET_KEY");
+const SECRET_KEY = need("SUPABASE_SECRET_KEY", "SUPABASE_SERVICE_ROLE_KEY");
 const SAMPLE_DOMAIN = "exemplo.invalid";
 const PASSWORD = "exemplo123";
 
-function need(name: string): string {
-  const v = process.env[name];
-  if (!v) throw new Error(`Variável ${name} não definida (.env.local)`);
-  return v;
+function need(...names: string[]): string {
+  for (const name of names) {
+    const v = process.env[name];
+    if (v) return v;
+  }
+  throw new Error(`Variável ${names[0]} não definida (.env.local)`);
 }
 
 if (/supabase\.co/.test(SUPABASE_URL) && process.env.SEED_ALLOW_REMOTE !== "1") {
@@ -132,7 +134,7 @@ function slugify(s: string): string {
 // ---------------------------------------------------------------------
 // Execução
 // ---------------------------------------------------------------------
-const db = new Client({ connectionString: DATABASE_URL });
+const db = pgClient(DATABASE_URL);
 const supabase = createClient(SUPABASE_URL, SECRET_KEY, { auth: { persistSession: false } });
 
 async function clear() {

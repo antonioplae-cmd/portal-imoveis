@@ -1,6 +1,6 @@
 import "server-only";
 import { createClient } from "@supabase/supabase-js";
-import { SUPABASE_URL } from "./env";
+import { SUPABASE_URL, supabaseSecretKey } from "./env";
 
 /**
  * Cliente com a chave secreta: IGNORA o RLS.
@@ -8,7 +8,7 @@ import { SUPABASE_URL } from "./env";
  * (webhooks, jobs, painel de admin).
  */
 export function createAdminClient() {
-  const key = process.env.SUPABASE_SECRET_KEY;
+  const key = supabaseSecretKey();
   if (!key) throw new Error("SUPABASE_SECRET_KEY não definida");
   return createClient(SUPABASE_URL, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }

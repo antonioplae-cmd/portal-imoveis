@@ -9,5 +9,11 @@ export const SITE = {
     "Portal de imóveis com corretores verificados, leads confirmados por telefone e preço comparado com o bairro.",
   defaultCitySlug: "sao-paulo",
   locale: "pt-BR",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000",
+  url:
+    process.env.NEXT_PUBLIC_SITE_URL ??
+    (process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.NEXT_PUBLIC_VERCEL_PROJECT_PRODUCTION_URL}`
+      : "http://localhost:3000"),
+  /** Enquanto não for "production", o site mostra a faixa de versão de teste e não é indexado */
+  isPreview: process.env.NEXT_PUBLIC_SITE_MODE !== "production",
 } as const;
