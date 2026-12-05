@@ -1,26 +1,96 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/*
+ * Cores sóbrias com uma cor de destaque.
+ * brand: verde-petróleo (confiança); accent: âmbar (destaques e chamadas).
+ * Contrastes conferidos para texto sobre fundo (AA).
+ */
+@theme {
+  --color-brand-50: #eef7f6;
+  --color-brand-100: #d5ecea;
+  --color-brand-200: #acd8d4;
+  --color-brand-300: #78bcb6;
+  --color-brand-400: #4a9c96;
+  --color-brand-500: #2f807b;
+  --color-brand-600: #226663;
+  --color-brand-700: #1d5250;
+  --color-brand-800: #1a4341;
+  --color-brand-900: #163837;
+  --color-brand-950: #0a2121;
+
+  --color-accent-50: #fff8eb;
+  --color-accent-100: #feeac7;
+  --color-accent-200: #fdd48a;
+  --color-accent-300: #fcb84d;
+  --color-accent-400: #fb9f24;
+  --color-accent-500: #e67e0b;
+  --color-accent-600: #c25b06;
+  --color-accent-700: #9b3f09;
+
+  --color-ink: #1c2526;
+  --color-muted: #586566;
+  --color-line: #e3e8e8;
+  --color-surface: #f6f8f8;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  color: var(--color-ink);
+  background: #fff;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+}
+
+/* Foco visível para navegação por teclado */
+:focus-visible {
+  outline: 3px solid var(--color-accent-400);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Leaflet */
+.leaflet-container {
+  font-family: var(--font-sans);
+  z-index: 0;
+}
+.price-marker {
+  background: #fff;
+  border: 1px solid var(--color-brand-700);
+  color: var(--color-brand-900);
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-weight: 700;
+  font-size: 12px;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+  transform: translate(-50%, -50%);
+  display: inline-block;
+}
+.price-marker.is-topo {
+  background: var(--color-brand-900);
+  color: #fff;
+}
+.price-marker.is-destaque {
+  background: var(--color-accent-100);
+  border-color: var(--color-accent-600);
+}
+.price-marker.is-active {
+  background: var(--color-accent-400);
+  color: var(--color-ink);
+  border-color: var(--color-accent-700);
+  z-index: 1000;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition: none !important;
+    animation: none !important;
+  }
 }
