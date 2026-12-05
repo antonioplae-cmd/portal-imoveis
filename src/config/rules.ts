@@ -20,3 +20,39 @@ export const RULES = {
   founderSlots: 100,
   founderMonths: 3,
 } as const;
+
+/** Anúncio: requisitos para publicar (conferidos também no banco, em publish_listing) */
+export const LISTING_RULES = {
+  minPhotos: 3,
+  maxPhotos: 30,
+  minDescription: 80,
+  maxDescription: 5000,
+  titleMin: 10,
+  titleMax: 120,
+  /** Avisar por e-mail N dias antes de expirar */
+  expiryReminderDays: 3,
+  boostDays: 7,
+  /** Lado maior das fotos depois de reduzidas no navegador */
+  photoMaxSide: 1920,
+} as const;
+
+/** Código de verificação por telefone */
+export const OTP_RULES = {
+  codeLength: 6,
+  ttlMinutes: 10,
+  maxAttempts: 5,
+  maxSendsPerPhonePerHour: 3,
+  /** Ajustável por ambiente (testes locais enviam muitos códigos do mesmo IP) */
+  maxSendsPerIpPerHour: Number(process.env.OTP_MAX_SENDS_PER_IP_HOUR ?? 10),
+  /** Telefone confirmado fica lembrado neste navegador por N dias */
+  rememberDays: 30,
+} as const;
+
+export const LEAD_RULES = {
+  /** Mesmo telefone + mesmo anunciante dentro deste prazo = agrupado no lead anterior */
+  dedupDays: 30,
+  maxLeadsPerPhonePerDay: 20,
+} as const;
+
+/** Sugestões de texto com IA por anunciante por dia */
+export const AI_RULES = { maxSuggestionsPerDay: 30 } as const;

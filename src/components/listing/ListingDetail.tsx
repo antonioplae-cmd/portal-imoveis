@@ -8,7 +8,8 @@ import { listingUrl, mediaUrl, vitrineListingUrl, vitrineUrl } from "@/lib/urls"
 import { IconArea, IconBath, IconBed, IconCar, IconCheck, IconPin, IconShield } from "@/components/ui/icons";
 import { Gallery } from "./Gallery";
 import { AdvertiserBadge, BandBadge, SampleBadge } from "./Badges";
-import { ContactButton, ListingMapLazy, ShareButton, ViewTracker } from "./ClientBits";
+import { ListingMapLazy, ShareButton, ViewTracker } from "./ClientBits";
+import { LeadContact } from "./LeadContact";
 import { FavoriteButton } from "./FavoriteButton";
 import { ListingCard } from "./ListingCard";
 
@@ -74,7 +75,7 @@ export function ListingDetail({ listing: l, sameAdvertiser, favorite, favorites,
               </p>
             </div>
             <div className="flex gap-2">
-              <ShareButton path={sharePath} title={l.title} />
+              <ShareButton path={sharePath} title={l.title} listingId={l.id} />
               <FavoriteButton listingId={l.id} initial={favorite} className="ring-1 ring-line" />
             </div>
           </div>
@@ -174,7 +175,13 @@ export function ListingDetail({ listing: l, sameAdvertiser, favorite, favorites,
                 </p>
               )}
               <div className="mt-4">
-                <ContactButton advertiserName={l.advertiser_kind === "owner" ? "o proprietário" : "o corretor"} />
+                <LeadContact
+                  listingId={l.id}
+                  listingTitle={l.title}
+                  advertiserName={advertiserName}
+                  advertiserLabel={l.advertiser_kind === "owner" ? "o proprietário" : "o corretor"}
+                  source={context === "vitrine" ? "vitrine" : "listing"}
+                />
               </div>
               {context === "portal" && l.broker_slug && (
                 <Link href={vitrineUrl(l.broker_slug)} className="mt-3 block text-center text-sm font-semibold text-brand-700 underline">

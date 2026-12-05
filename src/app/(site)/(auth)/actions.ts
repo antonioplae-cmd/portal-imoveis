@@ -80,7 +80,7 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
   if (!data.session) {
     return { message: "Conta criada. Enviamos um link de confirmação para o seu e-mail." };
   }
-  redirect("/conta?bemvindo=1");
+  redirect(parsed.data.perfil === "corretor" || parsed.data.perfil === "proprietario" ? `/painel/cadastro?tipo=${parsed.data.perfil}` : "/conta?bemvindo=1");
 }
 
 export async function signOut() {

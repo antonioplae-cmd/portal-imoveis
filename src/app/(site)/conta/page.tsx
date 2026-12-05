@@ -6,11 +6,11 @@ import { getCurrentUser, ROLE_LABEL } from "@/lib/data/auth";
 export const metadata: Metadata = { title: "Minha conta", robots: { index: false } };
 
 const NEXT_STEPS: Record<string, { text: string; phase: string }> = {
-  broker: { text: "Cadastro do CRECI, anúncios com IA, leads e estatísticas", phase: "Fase 2" },
+  broker: { text: "Planos pagos, troca de plano e Programa Fundador", phase: "Fase 3" },
   agency_admin: { text: "Equipe de corretores e distribuição de leads", phase: "Fase 3" },
-  owner: { text: "Cadastro do seu imóvel e assinatura do plano Proprietário", phase: "Fases 2 e 3" },
+  owner: { text: "Pagamento da assinatura do plano Proprietário", phase: "Fase 3" },
   investor: { text: "Oportunidades abaixo da média e alertas", phase: "Fase 4" },
-  admin: { text: "Moderação, verificação de CRECI e métricas", phase: "Fase 5" },
+  admin: { text: "Métricas, denúncias, duplicados e leads contestados", phase: "Fase 5" },
   buyer: { text: "Buscas salvas e alertas por e-mail", phase: "Fase 4" },
 };
 
@@ -31,6 +31,16 @@ export default async function AccountPage({ searchParams }: PageProps<"/conta">)
         <div className="flex justify-between gap-4 p-4"><dt className="text-muted">E-mail</dt><dd className="font-medium">{user.email}</dd></div>
         <div className="flex justify-between gap-4 p-4"><dt className="text-muted">Perfil</dt><dd className="font-medium">{ROLE_LABEL[user.role]}</dd></div>
       </dl>
+      {["broker", "owner", "agency_admin"].includes(user.role) && (
+        <Link href="/painel" className="mt-6 block rounded-xl border border-brand-300 bg-brand-50 p-5 font-semibold text-brand-900 hover:border-brand-500">
+          Ir para o painel do anunciante →
+        </Link>
+      )}
+      {user.role === "admin" && (
+        <Link href="/admin" className="mt-6 block rounded-xl border border-brand-300 bg-brand-50 p-5 font-semibold text-brand-900 hover:border-brand-500">
+          Ir para a administração →
+        </Link>
+      )}
       <div className="mt-6 rounded-xl bg-surface p-5">
         <p className="font-semibold">Em construção para o seu perfil</p>
         <p className="mt-1 text-sm text-muted">{next.text} ({next.phase}).</p>

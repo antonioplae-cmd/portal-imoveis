@@ -52,6 +52,12 @@ export async function Header() {
                 <span className="hidden max-w-32 truncate sm:inline">{user.fullName ?? user.email}</span>
               </summary>
               <div className="absolute right-0 mt-2 w-52 rounded-lg border border-line bg-white p-1 shadow-lg">
+                {["broker", "owner", "agency_admin"].includes(user.role) && (
+                  <Link href="/painel" className="block rounded px-3 py-2 text-sm font-semibold hover:bg-surface">Painel do anunciante</Link>
+                )}
+                {user.role === "admin" && (
+                  <Link href="/admin" className="block rounded px-3 py-2 text-sm font-semibold hover:bg-surface">Administração</Link>
+                )}
                 <Link href="/conta" className="block rounded px-3 py-2 text-sm hover:bg-surface">Minha conta</Link>
                 <Link href="/favoritos" className="block rounded px-3 py-2 text-sm hover:bg-surface">Favoritos</Link>
                 <form action={signOut}>

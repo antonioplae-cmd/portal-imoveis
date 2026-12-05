@@ -31,7 +31,7 @@ export const getNeighborhoods = cache(async (citySlug: string): Promise<Neighbor
 });
 
 /** O PostgREST devolve geometry como GeoJSON ou WKB hex; aceitamos os dois casos simples. */
-function parsePoint(value: unknown): [number, number] | null {
+export function parsePoint(value: unknown): [number, number] | null {
   if (value && typeof value === "object" && "coordinates" in value) {
     const c = (value as { coordinates: [number, number] }).coordinates;
     return [c[0], c[1]];

@@ -29,10 +29,13 @@ export function ViewTracker({ listingId }: { listingId: string }) {
   return null;
 }
 
-export function ShareButton({ path, title, label = "Compartilhar" }: { path: string; title: string; label?: string }) {
+export function ShareButton({ path, title, label = "Compartilhar", listingId }: { path: string; title: string; label?: string; listingId?: string }) {
   const [copied, setCopied] = useState(false);
 
   async function share() {
+    if (listingId) {
+      createClient().rpc("log_event", { p_listing_id: listingId, p_type: "share", p_session_hash: sessionHash() }).then(() => {});
+    }
     const url = new URL(path, window.location.origin).toString();
     if (navigator.share) {
       try {
@@ -52,23 +55,5 @@ export function ShareButton({ path, title, label = "Compartilhar" }: { path: str
       {copied ? <IconCheck size={18} /> : <IconShare size={18} />}
       <span aria-live="polite">{copied ? "Link copiado" : label}</span>
     </button>
-  );
-}
-
-/** Contato: a verificação por código chega na Fase 2 */
-export function ContactButton({ advertiserName }: { advertiserName: string }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div>
-      <button onClick={() => setOpen(true)} className="w-full rounded-lg bg-accent-400 px-4 py-3 font-bold text-ink hover:bg-accent-300">
-        Falar com {advertiserName}
-      </button>
-      {open && (
-        <div role="status" className="mt-3 rounded-lg bg-surface p-3 text-sm text-muted">
-          Para proteger o anunciante de contatos falsos, o seu telefone será confirmado por um código antes de o contato ser enviado.
-          <strong className="mt-1 block text-ink">Este passo será ativado na Fase 2 do desenvolvimento.</strong>
-        </div>
-      )}
-    </div>
   );
 }

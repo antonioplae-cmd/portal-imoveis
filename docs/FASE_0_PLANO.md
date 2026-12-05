@@ -62,7 +62,7 @@ Arquivo completo em [`docs/env.example`](./env.example). Resumo:
 | `ASAAS_API_KEY` | Chamadas ao Asaas | **não** |
 | `ASAAS_WEBHOOK_TOKEN` | Confere o header `asaas-access-token` dos webhooks | **não** |
 | `OTP_PROVIDER` | `mock` (Passo 2: `whatsapp`) | não |
-| `OTP_SECRET` | Hash dos códigos de verificação | **não** |
+| `HASH_SECRET` | Hash de CPF, IP e códigos (opcional: sem ele, deriva da chave secreta do Supabase) | **não** |
 | `EMAIL_PROVIDER` / `RESEND_API_KEY` / `EMAIL_FROM` | Envio de e-mails | chave **não** |
 | `CRON_SECRET` | Protege `/api/cron/*` | **não** |
 | `NEXT_PUBLIC_MAP_TILE_URL` / `NEXT_PUBLIC_MAP_ATTRIBUTION` | Tiles do mapa | sim |
