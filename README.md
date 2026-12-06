@@ -65,6 +65,23 @@ MVP de um portal de imóveis no modelo de assinatura: corretores, imobiliárias 
 - Cada imóvel é avisado uma vez por alerta (tabela `alert_deliveries`). Só entram imóveis publicados depois que o alerta foi criado.
 - Job `/api/cron/alertas`: diário pela Vercel (recalcula os selos e envia alertas diários e buscas salvas) e, com `?frequencia=imediata`, a cada 5 minutos pelo Supabase (veja abaixo).
 
+**Visitas seguras e nota do corretor:**
+- **Agendar visita** na página do imóvel (`/visitas/agendar/[id]`): a pessoa escolhe dia e horário (7h às 20h, de 2 horas a 60 dias à frente) e o anunciante confirma ou recusa em `/painel/visitas`.
+- **Identidade confirmada antes da primeira visita** (`/conta/verificacao`): celular confirmado, nome completo, CPF, data de nascimento, foto do documento e selfie com o documento.
+  - O CPF fica guardado só como hash. Um CPF serve para uma conta.
+  - O anunciante vê o nome, a selfie e o selo "Identidade confirmada", nunca o CPF.
+  - Na versão de teste a conferência é simulada e aprova na hora. Em produção, sem um serviço de biometria contratado, vai para a fila da equipe em `/admin/visitantes`.
+- **Antecedentes criminais, se o anunciante exigir** (opção em `/painel/visitas`):
+  - O visitante confirma o CPF, informa o nome da mãe e autoriza. O portal consulta um provedor e guarda só o resultado, válido por 90 dias. O anunciante vê apenas "Antecedentes conferidos".
+  - Se aparecer algum registro, a equipe analisa (homônimo, processo sem condenação ou condenação antiga não bloqueiam) e o detalhe é apagado depois da decisão.
+  - Na versão de teste a consulta é simulada: CPFs que começam com `000` simulam um registro encontrado. Em produção a opção só aparece depois de ligar um provedor (`BACKGROUND_CHECKER`).
+- **Segurança no dia:** o endereço exato só aparece para o visitante depois da confirmação; o anunciante pode avisar um contato de segurança pelo WhatsApp, marcar "realizada" ou "não compareceu" e denunciar o visitante. A equipe pode bloquear, e as visitas futuras dessa pessoa são canceladas.
+- **Nota do corretor (1 a 5):**
+  - Só avalia quem agendou visita pelo portal: depois do horário confirmado, ou se o pedido ficou 48 horas sem resposta. "Não compareceu" não conta. Uma avaliação por pessoa e por corretor, que pode ser editada.
+  - A média aparece no cartão do imóvel, na página do imóvel e na vitrine a partir de 3 avaliações. As avaliações e as respostas ficam na vitrine (`/c/[slug]#avaliacoes`).
+  - O corretor responde em `/painel/avaliacoes` e pode denunciar. A equipe decide em `/admin/avaliacoes`; a avaliação continua no ar até a decisão.
+  - A nota não muda a ordem da busca. O seed não cria avaliações: nota só existe a partir de visitas reais.
+
 ## Publicar na internet (Vercel + Supabase)
 
 1. Crie o projeto na Vercel importando este repositório.
@@ -139,7 +156,7 @@ DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres
 
 | E-mail | Perfil |
 | --- | --- |
-| `comprador@exemplo.invalid` | Comprador |
+| `comprador@exemplo.invalid` | Comprador (identidade de visitante já confirmada) |
 | `ana@exemplo.invalid` | Corretora (plano Topo) |
 | `karina@exemplo.invalid` | Imobiliária |
 | `paulo@exemplo.invalid` | Proprietário |

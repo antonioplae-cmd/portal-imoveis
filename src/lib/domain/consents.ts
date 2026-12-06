@@ -15,3 +15,13 @@ export function leadConsent(advertiserName: string) {
     text: `Autorizo o envio do meu nome, telefone e mensagem para ${advertiserName}, que poderá entrar em contato comigo sobre este imóvel por telefone ou WhatsApp.`,
   } as const;
 }
+
+export const VISITOR_IDENTITY_CONSENT = {
+  version: "2026-12-09",
+  text: "Autorizo o portal a conferir minha identidade com o CPF, a data de nascimento, a foto do documento e a selfie enviados. Sei que meu nome e minha selfie serão mostrados aos anunciantes dos imóveis que eu agendar, e que meu CPF não será mostrado a ninguém.",
+} as const;
+
+export const BACKGROUND_CONSENT = {
+  version: "2026-12-09",
+  text: "Autorizo o portal a consultar meus antecedentes criminais com os dados informados, por meio de um serviço contratado, só para liberar visitas a imóveis cujo anunciante exige essa conferência. O anunciante vê apenas que a conferência foi feita, sem detalhes. O resultado vale por 90 dias.",
+} as const;

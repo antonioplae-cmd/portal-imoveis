@@ -7,7 +7,9 @@ import { formatPhone } from "@/lib/domain/phone";
 import { DevCodeNotice, FormAlert, inputClass, secondaryButton } from "@/components/forms/ui";
 import { IconCheck } from "@/components/ui/icons";
 
-export function PhoneVerify({ verifiedPhone }: { verifiedPhone: string | null }) {
+const ADVERTISER_HELP = "Os interessados recebem este número depois de confirmarem o próprio telefone.";
+
+export function PhoneVerify({ verifiedPhone, help = ADVERTISER_HELP }: { verifiedPhone: string | null; help?: string }) {
   const router = useRouter();
   const [editing, setEditing] = useState(!verifiedPhone);
   const [phone, setPhone] = useState("");
@@ -29,7 +31,7 @@ export function PhoneVerify({ verifiedPhone }: { verifiedPhone: string | null })
   return (
     <div className="space-y-3 rounded-lg border border-line p-4">
       <p className="text-sm font-medium">Celular (com WhatsApp)</p>
-      <p className="-mt-2 text-xs text-muted">Os interessados recebem este número depois de confirmarem o próprio telefone.</p>
+      <p className="-mt-2 text-xs text-muted">{help}</p>
       <FormAlert error={error} />
       {!challenge ? (
         <div className="flex gap-2">

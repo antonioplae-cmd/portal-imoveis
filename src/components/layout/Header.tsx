@@ -45,6 +45,7 @@ export async function Header() {
                 {user.role === "investor" && (
                   <Link href="/investidor/oportunidades" className="block rounded px-3 py-2 text-sm font-semibold hover:bg-surface">Área do investidor</Link>
                 )}
+                <Link href="/conta/visitas" className="block rounded px-3 py-2 text-sm hover:bg-surface">Minhas visitas</Link>
                 <Link href="/conta/alertas" className="block rounded px-3 py-2 text-sm hover:bg-surface">Buscas salvas</Link>
                 {user.role === "admin" && (
                   <Link href="/admin" className="block rounded px-3 py-2 text-sm font-semibold hover:bg-surface">Administração</Link>

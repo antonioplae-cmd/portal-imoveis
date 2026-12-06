@@ -5,7 +5,8 @@ import type { ListingCard as Card } from "@/lib/domain/types";
 import { PROPERTY_TYPE_LABEL, PURPOSE_LABEL } from "@/lib/domain/types";
 import { formatArea, formatBRL, plural, relativeDays } from "@/lib/format";
 import { listingUrl, mediaUrl, vitrineListingUrl, vitrineUrl } from "@/lib/urls";
-import { IconArea, IconBath, IconBed, IconCar, IconCheck, IconPin, IconShield } from "@/components/ui/icons";
+import { IconArea, IconBath, IconBed, IconCalendar, IconCar, IconCheck, IconPin, IconShield } from "@/components/ui/icons";
+import { RatingSummary } from "@/components/reviews/RatingSummary";
 import { Gallery } from "./Gallery";
 import { AdvertiserBadge, BandBadge, SampleBadge } from "./Badges";
 import { ListingMapLazy, ShareButton, ViewTracker } from "./ClientBits";
@@ -170,7 +171,14 @@ export function ListingDetail({ listing: l, sameAdvertiser, favorite, favorites,
                   )}
                 </div>
               </div>
-              <div className="mt-2"><AdvertiserBadge listing={l} /></div>
+              <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+                <AdvertiserBadge listing={l} />
+                {l.advertiser_kind === "broker" && l.broker_slug && (
+                  <Link href={`${vitrineUrl(l.broker_slug)}#avaliacoes`} className="hover:underline">
+                    <RatingSummary average={l.advertiser_rating} reviews={l.advertiser_reviews} />
+                  </Link>
+                )}
+              </div>
               {l.broker_verified && (
                 <p className="mt-2 flex items-start gap-1 text-xs text-muted">
                   <IconShield size={14} className="mt-0.5 shrink-0" /> CRECI conferido pela nossa moderação.
@@ -184,6 +192,15 @@ export function ListingDetail({ listing: l, sameAdvertiser, favorite, favorites,
                   advertiserLabel={l.advertiser_kind === "owner" ? "o proprietário" : "o corretor"}
                   source={context === "vitrine" ? "vitrine" : "listing"}
                 />
+                <Link
+                  href={`/visitas/agendar/${l.id}`}
+                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg border border-brand-900 px-4 py-3 font-semibold text-brand-900 hover:bg-brand-50"
+                >
+                  <IconCalendar size={18} /> Agendar visita
+                </Link>
+                <p className="mt-2 flex items-start gap-1 text-xs text-muted">
+                  <IconShield size={14} className="mt-0.5 shrink-0" /> Visitas pelo portal só com identidade confirmada do visitante.
+                </p>
               </div>
               {context === "portal" && l.broker_slug && (
                 <Link href={vitrineUrl(l.broker_slug)} className="mt-3 block text-center text-sm font-semibold text-brand-700 underline">

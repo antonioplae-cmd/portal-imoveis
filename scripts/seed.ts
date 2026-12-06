@@ -293,7 +293,14 @@ async function main() {
   console.log("Criando usuários de exemplo…");
   const adminId = await createUser(`admin@${SAMPLE_DOMAIN}`, "Admin Exemplo", "buyer");
   await db.query("update public.profiles set role = 'admin' where id = $1", [adminId]);
-  await createUser(`comprador@${SAMPLE_DOMAIN}`, "Comprador Exemplo", "buyer");
+  const buyerId = await createUser(`comprador@${SAMPLE_DOMAIN}`, "Comprador Exemplo", "buyer");
+  // Identidade de visitante já confirmada (dados fictícios), para testar o agendamento de visitas.
+  // Avaliações de corretor não são criadas: nota só existe a partir de visitas reais.
+  await db.query(
+    `insert into public.visitor_verifications (profile_id, full_name, cpf_hash, birth_date, document_path, selfie_path, status, source, reviewed_at, is_sample)
+     values ($1, 'Comprador Exemplo da Silva', $2, '1990-05-20', $3, $4, 'approved', 'sample', now(), true)`,
+    [buyerId, `sample-${buyerId}`, `${buyerId}/exemplo-documento.jpg`, `${buyerId}/exemplo-selfie.jpg`],
+  );
   const investorId = await createUser(`investidor@${SAMPLE_DOMAIN}`, "Investidor Exemplo", "investor");
   await db.query(
     `insert into public.subscriptions (profile_id, plan_id, audience, status, provider, current_period_end)

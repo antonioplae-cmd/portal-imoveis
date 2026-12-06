@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
+import { containsContactInfo } from "@/lib/domain/text";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getCurrentUser } from "@/lib/data/auth";
@@ -174,11 +175,6 @@ const textSchema = z.object({
   title: z.string().trim().min(LISTING_RULES.titleMin, `O título precisa ter pelo menos ${LISTING_RULES.titleMin} caracteres`).max(LISTING_RULES.titleMax),
   description: z.string().trim().min(LISTING_RULES.minDescription, `A descrição precisa ter pelo menos ${LISTING_RULES.minDescription} caracteres`).max(LISTING_RULES.maxDescription),
 });
-
-/** Telefone, e-mail ou link no texto: o contato passa pelo botão verificado */
-function containsContactInfo(text: string): boolean {
-  return /(\(?\d{2}\)?\s?9?\d{4}[-\s]?\d{4})|([\w.+-]+@[\w-]+\.[\w.]+)|(https?:\/\/|www\.)|wa\.me/i.test(text);
-}
 
 export async function saveText(id: string, _: StepState, formData: FormData): Promise<StepState> {
   const parsed = textSchema.safeParse({ title: formData.get("title"), description: formData.get("description") });

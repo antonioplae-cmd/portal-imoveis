@@ -60,6 +60,9 @@ export type ListingCard = {
   price_comparables?: number | null;
   price_ratio?: number | null;
   price_median_m2?: number | null;
+  /** Nota média do corretor e número de avaliações publicadas */
+  advertiser_rating?: number | string | null;
+  advertiser_reviews?: number;
   relevance?: number;
   total_count?: number;
   band_pool_size?: number;

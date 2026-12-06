@@ -7,6 +7,7 @@ import { formatArea, formatBRL } from "@/lib/format";
 import { listingUrl, mediaUrl, vitrineListingUrl } from "@/lib/urls";
 import { IconArea, IconBath, IconBed, IconCar, IconCheck } from "@/components/ui/icons";
 import { AdvertiserBadge, BandBadge, SampleBadge } from "./Badges";
+import { RatingSummary } from "@/components/reviews/RatingSummary";
 import { FavoriteButton } from "./FavoriteButton";
 import { PriceBadgeChip } from "./PriceBadge";
 
@@ -98,6 +99,7 @@ export function ListingCard({ listing: l, favorite = false, vitrineSlug, priorit
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
           <AdvertiserBadge listing={l} />
           {l.advertiser_name && <span className="truncate text-xs text-muted">{l.advertiser_name}</span>}
+          {l.advertiser_kind === "broker" && <RatingSummary average={l.advertiser_rating} reviews={l.advertiser_reviews} compact />}
         </div>
         {footer && <div className="relative z-10 border-t border-line pt-3">{footer}</div>}
       </div>

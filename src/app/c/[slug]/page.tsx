@@ -1,9 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { favoriteIds, getBrokerBySlug, listingsByAdvertiser } from "@/lib/data/listings";
 import { ListingCard } from "@/components/listing/ListingCard";
 import { ShareButton } from "@/components/listing/ClientBits";
 import { vitrineUrl } from "@/lib/urls";
+import { brokerRating, brokerReviews } from "@/lib/data/reviews";
+import { getCurrentUser } from "@/lib/data/auth";
+import { RatingSummary } from "@/components/reviews/RatingSummary";
+import { ReviewList } from "@/components/reviews/ReviewList";
 
 export async function generateMetadata({ params }: PageProps<"/c/[slug]">): Promise<Metadata> {
   const broker = await getBrokerBySlug((await params).slug);
@@ -17,9 +22,16 @@ export async function generateMetadata({ params }: PageProps<"/c/[slug]">): Prom
 
 export default async function VitrinePage({ params, searchParams }: PageProps<"/c/[slug]">) {
   const { slug } = await params;
-  const { finalidade } = await searchParams;
-  const broker = (await getBrokerBySlug(slug))!;
-  const [all, favs] = await Promise.all([listingsByAdvertiser(broker.profile_id, { limit: 60 }), favoriteIds()]);
+  const { finalidade, denuncia } = await searchParams;
+  const broker = await getBrokerBySlug(slug);
+  if (!broker) notFound();
+  const [all, favs, rating, reviews, user] = await Promise.all([
+    listingsByAdvertiser(broker.profile_id, { limit: 60 }),
+    favoriteIds(),
+    brokerRating(broker.profile_id),
+    brokerReviews(broker.profile_id),
+    getCurrentUser(),
+  ]);
   const purpose = finalidade === "aluguel" ? "rent" : finalidade === "venda" ? "sale" : null;
   const listings = purpose ? all.filter((l) => l.purpose === purpose) : all;
   const counts = { sale: all.filter((l) => l.purpose === "sale").length, rent: all.filter((l) => l.purpose === "rent").length };
@@ -44,6 +56,7 @@ export default async function VitrinePage({ params, searchParams }: PageProps<"/
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-2xl">
           <h1 className="text-2xl font-semibold">Imóveis de {broker.display_name}</h1>
+          <a href="#avaliacoes" className="mt-1 inline-block hover:underline"><RatingSummary average={rating.average} reviews={rating.reviews} /></a>
           {broker.bio && <p className="mt-2 text-muted">{broker.bio}</p>}
         </div>
         <ShareButton path={vitrineUrl(slug)} title={`Imóveis de ${broker.display_name}`} label="Compartilhar vitrine" />
@@ -62,6 +75,16 @@ export default async function VitrinePage({ params, searchParams }: PageProps<"/
           ))}
         </div>
       )}
+
+      <section id="avaliacoes" className="mt-12 scroll-mt-24" aria-labelledby="titulo-avaliacoes">
+        <h2 id="titulo-avaliacoes" className="text-xl font-semibold">Avaliações de quem visitou</h2>
+        <p className="mt-1 text-sm text-muted">
+          Só quem agendou uma visita pelo portal, com identidade confirmada, pode avaliar. O corretor pode responder, e a equipe remove avaliações falsas ou ofensivas.
+        </p>
+        <div className="mt-2"><RatingSummary average={rating.average} reviews={rating.reviews} /></div>
+        {denuncia && <p role="status" className="mt-3 rounded-lg bg-brand-50 px-3 py-2 text-sm text-brand-900">Denúncia recebida. A equipe vai analisar.</p>}
+        <ReviewList reviews={reviews} brokerName={broker.display_name} back={vitrineUrl(slug)} canReport={!!user} />
+      </section>
     </div>
   );
 }

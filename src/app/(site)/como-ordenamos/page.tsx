@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { RULES } from "@/config/rules";
+import { VISIT_RULES } from "@/lib/domain/visits";
 
 export const metadata: Metadata = { title: "Como ordenamos os anúncios" };
 
@@ -61,6 +62,17 @@ export default function HowWeRankPage() {
         Com menos de {RULES.priceBadge.minComparables} imóveis parecidos, não mostramos selo. A página do imóvel sempre diz quantos
         imóveis entraram na conta e qual é a mediana. O selo usa só os anúncios do site: não é avaliação do imóvel nem recomendação
         de compra ou investimento. O plano do anunciante não muda o selo.
+      </p>
+
+      <h2 id="nota-do-corretor" className="mt-10 scroll-mt-24 text-xl font-semibold">6. Nota do corretor</h2>
+      <p className="mt-2">
+        Só pode avaliar quem agendou uma visita pelo portal com identidade confirmada: depois de a visita acontecer, ou se o pedido
+        ficou 48 horas sem resposta. Cada pessoa tem uma avaliação por corretor e pode editá-la. A média só aparece a partir de
+        {" "}{VISIT_RULES.minReviewsToShowAverage} avaliações.
+      </p>
+      <p className="mt-2">
+        O corretor pode responder publicamente e denunciar avaliações. A equipe remove só o que é ofensivo, falso ou não fala do
+        atendimento; crítica verdadeira fica no ar. A nota não muda a ordem dos anúncios na busca e não pode ser comprada.
       </p>
     </article>
   );
