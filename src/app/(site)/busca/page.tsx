@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { favoriteIds, getCities, getNeighborhoods, searchPage } from "@/lib/data/listings";
+import { favoriteIds, getCities, getNeighborhoods, prefMatches, searchPage } from "@/lib/data/listings";
+import { AiRequestSummary } from "@/components/search/AiRequestSummary";
 import { parseSearchParams, toSearchParams } from "@/lib/search/params";
 import { ListingCard } from "@/components/listing/ListingCard";
 import { SearchFilters } from "@/components/search/SearchFilters";
@@ -28,10 +29,19 @@ const BAND_HELP: Record<string, string> = {
 };
 
 export default async function SearchPage({ searchParams }: PageProps<"/busca">) {
-  const filters = parseSearchParams(await searchParams);
+  const raw = await searchParams;
+  const filters = parseSearchParams(raw);
   const cities = await getCities();
   const city = cities.find((c) => c.slug === filters.city) ?? cities[0];
   const [result, neighborhoods, favs] = await Promise.all([searchPage(filters), getNeighborhoods(city.slug), favoriteIds()]);
+  const matches = await prefMatches(result.mapItems.map((l) => l.id), filters.prefs);
+  const prefsFor = (id: string) => {
+    if (!filters.prefs.length) return undefined;
+    const met = matches.get(id) ?? [];
+    return { met: filters.prefs.filter((p) => met.includes(p)), missing: filters.prefs.filter((p) => !met.includes(p)) };
+  };
+  const notSearchableRaw = Array.isArray(raw.nao_verificavel) ? raw.nao_verificavel[0] : raw.nao_verificavel;
+  const notSearchable = (notSearchableRaw ?? "").split("|").map((s) => s.trim().slice(0, 80)).filter(Boolean).slice(0, 4);
 
   const mapItems: MapItem[] = result.mapItems.map((l) => ({
     id: l.id,
@@ -59,6 +69,17 @@ export default async function SearchPage({ searchParams }: PageProps<"/busca">) 
         </Link>
       </div>
 
+      {filters.request && (
+        <div className="mt-4">
+          <AiRequestSummary
+            filters={filters}
+            cityName={city.name}
+            neighborhoodNames={Object.fromEntries(neighborhoods.map((n) => [n.slug, n.name]))}
+            notSearchable={notSearchable}
+          />
+        </div>
+      )}
+
       {result.total === 0 && (
         <div className="mt-8 rounded-xl border border-dashed border-line p-8 text-center">
           <p className="font-semibold">Nenhum imóvel encontrado com esses filtros.</p>
@@ -74,7 +95,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/busca">) 
           </div>
           <div className="grid gap-5 sm:grid-cols-2">
             {section.items.map((l, i) => (
-              <ListingCard key={l.id} listing={l} favorite={favs.has(l.id)} priority={section.band !== "standard" && i < 2} showBand={section.band !== "standard"} />
+              <ListingCard key={l.id} listing={l} favorite={favs.has(l.id)} priority={section.band !== "standard" && i < 2} showBand={section.band !== "standard"} prefs={prefsFor(l.id)} />
             ))}
           </div>
         </section>

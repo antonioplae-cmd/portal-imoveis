@@ -41,6 +41,17 @@ MVP de um portal de imóveis no modelo de assinatura: corretores, imobiliárias 
 - **Proprietário** assina o plano de R$ 39 logo após o cadastro, com o mesmo CPF. **Investidor** já pode assinar em `/investidor/assinatura` (os alertas chegam na Fase 4).
 - Job diário `/api/cron/assinaturas`: ativa trocas agendadas, encerra assinaturas vencidas e envia o aviso do Fundador.
 
+**Busca com IA:**
+- Na home (aba "Descrever com IA") e em "Refazer o pedido" na busca, a pessoa escreve o que procura em texto livre.
+- `POST /busca/ia` traduz o texto em filtros (`src/lib/ai/search-intent.ts`) e redireciona para `/busca` com tudo na URL. A IA roda uma vez por pedido.
+  - Com `ANTHROPIC_API_KEY`, usa o Claude Haiku (`ANTHROPIC_SEARCH_MODEL`, padrão `claude-haiku-5-5`) com saída estruturada. Cidades, bairros, tipos e comodidades são conferidos contra o banco: a IA não consegue inventar filtro.
+  - Sem a chave, se a IA falhar ou acima de 30 pedidos por hora do mesmo IP, usa o leitor de palavras-chave (`src/lib/search/intent.ts`).
+- A tela mostra "Você pediu" e "Entendemos assim", com cada filtro removível.
+  - **Comodidades exigidas** (`comodidades=`) filtram.
+  - **Preferências** (`prefs=`), como "metrô" ou "silencioso", só ordenam. Nenhum imóvel some por causa delas, e cada cartão diz o que menciona e o que não menciona.
+  - O que um anúncio não permite conferir aparece como aviso.
+- As faixas pagas continuam identificadas e o plano do anunciante continua fora da relevância.
+
 ## Publicar na internet (Vercel + Supabase)
 
 1. Crie o projeto na Vercel importando este repositório.

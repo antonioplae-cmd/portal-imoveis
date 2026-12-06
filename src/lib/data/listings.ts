@@ -205,3 +205,16 @@ export async function favoriteListings(): Promise<ListingCard[]> {
   const byId = new Map(((data ?? []) as ListingCard[]).map((l) => [l.id, l]));
   return ids.map((id) => byId.get(id)).filter((l): l is ListingCard => Boolean(l));
 }
+
+/** Busca com IA: quais preferências cada anúncio menciona (id → preferências atendidas) */
+export async function prefMatches(ids: string[], prefs: string[]): Promise<Map<string, string[]>> {
+  const out = new Map<string, string[]>();
+  if (!ids.length || !prefs.length) return out;
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("pref_matches", { p_ids: ids, p_prefs: prefs });
+  if (error) throw error;
+  for (const row of (data ?? []) as { id: string; pref: string }[]) {
+    out.set(row.id, [...(out.get(row.id) ?? []), row.pref]);
+  }
+  return out;
+}

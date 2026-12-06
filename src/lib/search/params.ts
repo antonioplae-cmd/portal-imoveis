@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { PropertyType } from "@/lib/domain/types";
 import { SITE } from "@/config/site";
+import { AMENITY_BY_SLUG, amenitySlug } from "@/lib/domain/listing";
 
 /**
  * Filtros da busca, lidos da URL (/busca?finalidade=venda&tipo=apartamento...).
@@ -49,6 +50,12 @@ export type SearchFilters = {
   areaMax?: number;
   advertiserKind?: "broker" | "owner";
   q?: string;
+  /** Comodidades exigidas (nomes como cadastrados nos anúncios) */
+  amenities: string[];
+  /** Preferências da busca com IA: só ordenam, não excluem anúncios */
+  prefs: string[];
+  /** Texto original da busca com IA, só para mostrar na tela */
+  request?: string;
   bbox?: [number, number, number, number];
   sort: SortKey;
   page: number;
@@ -96,6 +103,10 @@ export function parseSearchParams(raw: RawParams): SearchFilters {
     bbox = bboxRaw as [number, number, number, number];
   }
 
+  const amenities = [...new Set(all(raw.comodidades).map((a) => AMENITY_BY_SLUG[a]).filter(Boolean))];
+  const prefs = [...new Set(all(raw.prefs).map(cleanPref).filter(Boolean))].slice(0, 6);
+  const request = first(raw.pedido)?.replace(/\s+/g, " ").trim().slice(0, 300) || undefined;
+
   const anunciante = first(raw.anunciante);
   const q = first(raw.q)?.trim().slice(0, 100);
 
@@ -120,10 +131,18 @@ export function parseSearchParams(raw: RawParams): SearchFilters {
     areaMax,
     advertiserKind: anunciante === "corretor" ? "broker" : anunciante === "proprietario" ? "owner" : undefined,
     q: q || undefined,
+    amenities,
+    prefs,
+    request,
     bbox,
     sort,
     page,
   };
+}
+
+/** Preferência: palavras curtas, sem vírgula (a vírgula separa itens na URL) */
+export function cleanPref(v: string): string {
+  return v.replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim().toLowerCase().slice(0, 40);
 }
 
 /** Filtros no formato da função search_candidates do banco (preços em centavos) */
@@ -144,6 +163,8 @@ export function toDbFilters(f: SearchFilters, extra: Record<string, unknown> = {
   if (f.areaMax != null) out.area_max = f.areaMax;
   if (f.advertiserKind) out.advertiser_kind = f.advertiserKind;
   if (f.q) out.q = f.q;
+  if (f.amenities?.length) out.amenities = f.amenities;
+  if (f.prefs?.length) out.prefs = f.prefs;
   if (f.bbox) out.bbox = f.bbox;
   return out;
 }
@@ -167,6 +188,9 @@ export function toSearchParams(f: Partial<SearchFilters>): URLSearchParams {
   if (f.areaMax != null) p.set("area_max", String(f.areaMax));
   if (f.advertiserKind) p.set("anunciante", f.advertiserKind === "broker" ? "corretor" : "proprietario");
   if (f.q) p.set("q", f.q);
+  if (f.amenities?.length) p.set("comodidades", f.amenities.map(amenitySlug).join(","));
+  if (f.prefs?.length) p.set("prefs", f.prefs.join(","));
+  if (f.request) p.set("pedido", f.request);
   if (f.bbox) p.set("area", f.bbox.map((n) => n.toFixed(5)).join(","));
   if (f.sort && f.sort !== "relevancia") p.set("ordem", f.sort);
   if (f.page && f.page > 1) p.set("pagina", String(f.page));

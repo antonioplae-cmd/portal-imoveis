@@ -4,7 +4,7 @@ import type { ListingCard as Card } from "@/lib/domain/types";
 import { PROPERTY_TYPE_LABEL } from "@/lib/domain/types";
 import { formatArea, formatBRL } from "@/lib/format";
 import { listingUrl, mediaUrl, vitrineListingUrl } from "@/lib/urls";
-import { IconArea, IconBath, IconBed, IconCar } from "@/components/ui/icons";
+import { IconArea, IconBath, IconBed, IconCar, IconCheck } from "@/components/ui/icons";
 import { AdvertiserBadge, BandBadge, SampleBadge } from "./Badges";
 import { FavoriteButton } from "./FavoriteButton";
 
@@ -16,9 +16,11 @@ type Props = {
   priority?: boolean;
   showBand?: boolean;
   layout?: "grid" | "row";
+  /** Busca com IA: preferências que o anúncio menciona e as que não menciona */
+  prefs?: { met: string[]; missing: string[] };
 };
 
-export function ListingCard({ listing: l, favorite = false, vitrineSlug, priority = false, showBand = true, layout = "grid" }: Props) {
+export function ListingCard({ listing: l, favorite = false, vitrineSlug, priority = false, showBand = true, layout = "grid", prefs }: Props) {
   const href = vitrineSlug ? vitrineListingUrl(vitrineSlug, l) : listingUrl(l);
   const cover = mediaUrl(l.cover_path);
   const isRow = layout === "row";
@@ -76,6 +78,18 @@ export function ListingCard({ listing: l, favorite = false, vitrineSlug, priorit
           {l.bathrooms > 0 && <li className="flex items-center gap-1"><IconBath size={16} /> {l.bathrooms} <span className="sr-only">banheiros</span></li>}
           {l.parking_spots > 0 && <li className="flex items-center gap-1"><IconCar size={16} /> {l.parking_spots} <span className="sr-only">vagas</span></li>}
         </ul>
+        {prefs && (prefs.met.length > 0 || prefs.missing.length > 0) && (
+          <p className="text-xs leading-relaxed" data-field="prefs">
+            {prefs.met.length > 0 && (
+              <span className="text-brand-700">
+                <IconCheck size={13} className="mr-1 inline align-[-2px]" />
+                Menciona: {prefs.met.join(", ")}
+              </span>
+            )}
+            {prefs.met.length > 0 && prefs.missing.length > 0 && <span className="text-muted"> · </span>}
+            {prefs.missing.length > 0 && <span className="text-muted">Não menciona: {prefs.missing.join(", ")}</span>}
+          </p>
+        )}
         <div className="mt-auto flex flex-wrap items-center gap-2 pt-1">
           <AdvertiserBadge listing={l} />
           {l.advertiser_name && <span className="truncate text-xs text-muted">{l.advertiser_name}</span>}

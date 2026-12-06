@@ -5,6 +5,13 @@ export const AMENITIES = [
   "Elevador", "Playground", "Pet friendly", "Ar-condicionado", "Armários planejados", "Lavanderia", "Bicicletário",
   "Quintal", "Jardim", "Mobiliado", "Próximo ao metrô",
 ] as const;
+export type Amenity = (typeof AMENITIES)[number];
+
+/** "Próximo ao metrô" → "proximo-ao-metro" (usado na URL da busca) */
+export function amenitySlug(name: string): string {
+  return name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+export const AMENITY_BY_SLUG: Record<string, Amenity> = Object.fromEntries(AMENITIES.map((a) => [amenitySlug(a), a]));
 
 export const WIZARD_STEPS = [
   { key: "tipo", label: "Tipo" },

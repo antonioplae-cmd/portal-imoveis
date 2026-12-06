@@ -55,4 +55,8 @@ export const LEAD_RULES = {
 } as const;
 
 /** Sugestões de texto com IA por anunciante por dia */
-export const AI_RULES = { maxSuggestionsPerDay: 30 } as const;
+export const AI_RULES = {
+  maxSuggestionsPerDay: 30,
+  /** Busca com IA: pedidos por IP por hora; acima disso, usa o leitor de palavras-chave */
+  maxSearchesPerIpPerHour: 30,
+} as const;

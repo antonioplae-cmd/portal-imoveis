@@ -3,7 +3,8 @@ import { expect, test } from "@playwright/test";
 test("visitante busca pela home e vê as faixas identificadas", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("São Paulo");
-  await page.getByRole("button", { name: "Buscar" }).click();
+  await page.getByRole("tab", { name: "Comprar" }).click();
+  await page.getByRole("button", { name: "Buscar", exact: true }).click();
   await expect(page).toHaveURL(/\/busca\?/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(/imóveis à venda em São Paulo/);
   await expect(page.getByRole("heading", { name: "Topo", exact: true })).toBeVisible();

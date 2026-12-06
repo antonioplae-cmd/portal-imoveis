@@ -5,6 +5,7 @@ import type { SearchFilters as Filters } from "@/lib/search/params";
 import { SORT_LABEL, TYPE_PARAM, type SortKey } from "@/lib/search/params";
 import { PROPERTY_TYPE_LABEL } from "@/lib/domain/types";
 import { IconFilter } from "@/components/ui/icons";
+import { amenitySlug } from "@/lib/domain/listing";
 
 type Props = {
   filters: Filters;
@@ -45,7 +46,8 @@ export function SearchFilters({ filters: f, cities, neighborhoods }: Props) {
   const activeCount =
     f.types.length +
     f.neighborhoods.length +
-    [f.priceMin, f.priceMax, f.bedroomsMin, f.bathroomsMin, f.parkingMin, f.areaMin, f.areaMax, f.advertiserKind, f.q].filter(Boolean).length;
+    [f.priceMin, f.priceMax, f.bedroomsMin, f.bathroomsMin, f.parkingMin, f.areaMin, f.areaMax, f.advertiserKind, f.q].filter(Boolean).length +
+    f.amenities.length;
 
   return (
     <form action="/busca" method="get" className="border-b border-line bg-white" role="search" aria-label="Filtros da busca">
@@ -153,6 +155,10 @@ export function SearchFilters({ filters: f, cities, neighborhoods }: Props) {
               </fieldset>
             </div>
             {f.bbox && <input type="hidden" name="area" value={f.bbox.join(",")} />}
+            {/* Da busca com IA: continuam valendo ao mudar os outros filtros */}
+            {f.amenities.length > 0 && <input type="hidden" name="comodidades" value={f.amenities.map(amenitySlug).join(",")} />}
+            {f.prefs.length > 0 && <input type="hidden" name="prefs" value={f.prefs.join(",")} />}
+            {f.request && <input type="hidden" name="pedido" value={f.request} />}
             <div className="sticky bottom-0 mt-5 flex gap-2 bg-white pt-3">
               <button
                 type="button"
