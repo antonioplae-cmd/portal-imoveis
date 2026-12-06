@@ -25,7 +25,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/conta">)
       {bemvindo && (
         <p role="status" className="mb-6 rounded-lg bg-brand-50 px-4 py-3 text-brand-900">Conta criada. Bem-vindo(a)!</p>
       )}
-      <h1 className="text-2xl font-bold">Minha conta</h1>
+      <h1 className="text-2xl font-semibold">Minha conta</h1>
       <dl className="mt-6 divide-y divide-line rounded-xl border border-line">
         <div className="flex justify-between gap-4 p-4"><dt className="text-muted">Nome</dt><dd className="font-medium">{user.fullName ?? "-"}</dd></div>
         <div className="flex justify-between gap-4 p-4"><dt className="text-muted">E-mail</dt><dd className="font-medium">{user.email}</dd></div>

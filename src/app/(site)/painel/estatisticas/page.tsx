@@ -30,7 +30,7 @@ export default async function StatsPage({ searchParams }: PageProps<"/painel/est
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Estatísticas</h1>
+        <h1 className="text-2xl font-semibold">Estatísticas</h1>
         <nav aria-label="Período" className="flex gap-1 rounded-lg bg-surface p-1">
           {PERIODS.map((p) => (
             <Link key={p} href={`/painel/estatisticas?dias=${p}`} aria-current={p === days ? "page" : undefined}

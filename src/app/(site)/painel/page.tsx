@@ -31,7 +31,7 @@ export default async function PanelHome({ searchParams }: PageProps<"/painel">) 
       {cadastro === "enviado" && <p role="status" className="rounded-lg bg-brand-50 px-4 py-3 text-brand-900">Cadastro enviado. Avisaremos por e-mail quando o CRECI for verificado.</p>}
       {cadastro === "proprietario" && <p role="status" className="rounded-lg bg-brand-50 px-4 py-3 text-brand-900">Cadastro concluído. Agora é só cadastrar o seu imóvel.</p>}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">Olá, {adv.displayName.split(" ")[0]}</h1>
+        <h1 className="text-2xl font-semibold">Olá, {adv.displayName.split(" ")[0]}</h1>
         <Link href="/painel/imoveis/novo" className={primaryButton}>Cadastrar imóvel</Link>
       </div>
       {adv.broker && adv.broker.creci_status !== "approved" && <CreciStatus broker={adv.broker} />}

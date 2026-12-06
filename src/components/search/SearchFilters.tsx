@@ -174,7 +174,7 @@ export function SearchFilters({ filters: f, cities, neighborhoods }: Props) {
             ))}
           </select>
         </label>
-        <button className="hidden h-11 rounded-lg bg-accent-400 px-5 text-sm font-bold text-ink hover:bg-accent-300 sm:block">Buscar</button>
+        <button className="hidden h-11 rounded-lg bg-brand-900 px-5 text-sm font-medium text-paper hover:bg-brand-800 sm:block">Buscar</button>
       </div>
     </form>
   );

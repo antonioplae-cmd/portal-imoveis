@@ -43,7 +43,7 @@ export default async function VitrinePage({ params, searchParams }: PageProps<"/
       )}
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="max-w-2xl">
-          <h1 className="text-2xl font-bold">Imóveis de {broker.display_name}</h1>
+          <h1 className="text-2xl font-semibold">Imóveis de {broker.display_name}</h1>
           {broker.bio && <p className="mt-2 text-muted">{broker.bio}</p>}
         </div>
         <ShareButton path={vitrineUrl(slug)} title={`Imóveis de ${broker.display_name}`} label="Compartilhar vitrine" />

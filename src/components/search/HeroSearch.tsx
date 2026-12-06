@@ -15,10 +15,10 @@ export function HeroSearch({ cities, neighborhoodsByCity, initialCity }: Props) 
   const hoods = neighborhoodsByCity[city] ?? [];
 
   return (
-    <form action="/busca" method="get" className="rounded-2xl bg-white p-3 shadow-xl ring-1 ring-black/5 sm:p-4" role="search">
-      <div role="radiogroup" aria-label="Finalidade" className="mb-3 inline-flex rounded-lg bg-surface p-1">
+    <form action="/busca" method="get" className="rounded-xl border border-line bg-white p-3 shadow-[0_1px_2px_rgb(30_27_22/0.06)] sm:p-4" role="search">
+      <div role="radiogroup" aria-label="Finalidade" className="mb-3 flex gap-5 border-b border-line px-1">
         {(["venda", "aluguel"] as const).map((p) => (
-          <label key={p} className={`cursor-pointer rounded-md px-4 py-1.5 text-sm font-semibold ${purpose === p ? "bg-white text-brand-900 shadow" : "text-muted"}`}>
+          <label key={p} className={`-mb-px cursor-pointer border-b-2 pb-2 pt-1 text-[0.9375rem] font-medium has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent-400 ${purpose === p ? "border-brand-900 text-brand-900" : "border-transparent text-muted hover:text-ink"}`}>
             <input type="radio" name="finalidade" value={p} checked={purpose === p} onChange={() => setPurpose(p)} className="sr-only" />
             {p === "venda" ? "Comprar" : "Alugar"}
           </label>
@@ -47,7 +47,7 @@ export function HeroSearch({ cities, neighborhoodsByCity, initialCity }: Props) 
             ))}
           </select>
         </label>
-        <button className="flex h-12 items-center justify-center gap-2 rounded-lg bg-accent-400 px-6 font-bold text-ink hover:bg-accent-300">
+        <button className="flex h-12 items-center justify-center gap-2 rounded-lg bg-brand-900 px-6 font-medium text-paper hover:bg-brand-800">
           <IconSearch /> Buscar
         </button>
       </div>

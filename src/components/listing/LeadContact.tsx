@@ -23,7 +23,7 @@ export function LeadContact({ listingId, advertiserName, advertiserLabel, listin
 
   if (!open) {
     return (
-      <button onClick={() => setOpen(true)} className="w-full rounded-lg bg-accent-400 px-4 py-3 font-bold text-ink hover:bg-accent-300">
+      <button onClick={() => setOpen(true)} className="w-full rounded-lg bg-accent-400 px-4 py-3 font-semibold text-ink hover:bg-accent-300">
         Falar com {advertiserLabel}
       </button>
     );
@@ -74,7 +74,7 @@ export function LeadContact({ listingId, advertiserName, advertiserLabel, listin
           Código
           <input value={code} onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} inputMode="numeric" autoComplete="one-time-code" maxLength={6} className={inputClass + " font-mono tracking-widest"} autoFocus required />
         </label>
-        <button disabled={pending || code.length !== 6} className="w-full rounded-lg bg-accent-400 px-4 py-3 font-bold text-ink hover:bg-accent-300 disabled:opacity-60">
+        <button disabled={pending || code.length !== 6} className="w-full rounded-lg bg-accent-400 px-4 py-3 font-semibold text-ink hover:bg-accent-300 disabled:opacity-60">
           {pending ? "Conferindo…" : "Confirmar e enviar"}
         </button>
         <button type="button" onClick={() => { setChallenge(null); setCode(""); setError(null); }} className="w-full text-sm text-brand-700 underline">
@@ -115,7 +115,7 @@ export function LeadContact({ listingId, advertiserName, advertiserLabel, listin
         <input type="checkbox" checked={form.consent} onChange={(e) => setForm({ ...form, consent: e.target.checked })} required className="mt-0.5 h-4 w-4 accent-brand-700" />
         <span>{consent.text}</span>
       </label>
-      <button disabled={pending} className="w-full rounded-lg bg-accent-400 px-4 py-3 font-bold text-ink hover:bg-accent-300 disabled:opacity-60">
+      <button disabled={pending} className="w-full rounded-lg bg-accent-400 px-4 py-3 font-semibold text-ink hover:bg-accent-300 disabled:opacity-60">
         {pending ? "Enviando…" : "Receber código e enviar"}
       </button>
       <p className="text-xs text-muted">Confirmamos seu telefone por código para proteger o anunciante de contatos falsos. Ninguém paga por este contato.</p>

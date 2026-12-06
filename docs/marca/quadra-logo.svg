@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 36" fill="none">
+  <g transform="translate(2 4) scale(.875)">
+    <rect x="1" y="1" width="13" height="13" rx="1.5" fill="#1c3329"/>
+    <rect x="18" y="1" width="13" height="13" rx="1.5" fill="#1c3329"/>
+    <rect x="1" y="18" width="13" height="13" rx="1.5" fill="#1c3329"/>
+    <path d="M18 24.6 24.5 18 31 24.6V31H18z" fill="#d2744f"/>
+  </g>
+  <text x="40" y="26" font-family="Newsreader, Georgia, serif" font-size="28" font-weight="600" letter-spacing="-0.4" fill="#1c3329">quadra</text>
+</svg>

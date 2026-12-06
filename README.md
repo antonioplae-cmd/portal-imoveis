@@ -1,4 +1,4 @@
-# [NOME DA PLATAFORMA]: portal de imóveis por assinatura
+# Quadra: portal de imóveis por assinatura
 
 MVP de um portal de imóveis no modelo de assinatura: corretores, imobiliárias e proprietários pagam um valor fixo para anunciar, compradores navegam de graça e investidores assinam alertas de oportunidades.
 

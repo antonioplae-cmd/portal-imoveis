@@ -14,7 +14,7 @@ export default async function FavoritesPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-10">
-      <h1 className="text-2xl font-bold">Favoritos</h1>
+      <h1 className="text-2xl font-semibold">Favoritos</h1>
       {listings.length === 0 ? (
         <div className="mt-8 rounded-xl border border-dashed border-line p-10 text-center">
           <p className="font-semibold">Você ainda não salvou nenhum imóvel.</p>

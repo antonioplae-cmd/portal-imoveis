@@ -17,7 +17,7 @@ export default async function EditListingLayout({ children, params }: LayoutProp
     <div className="max-w-3xl">
       <Link href="/painel/imoveis" className="text-sm text-brand-700 underline">Meus imóveis</Link>
       <div className="mt-2 flex flex-wrap items-center gap-2">
-        <h1 className="text-2xl font-bold">{listing.title ?? "Novo anúncio"}</h1>
+        <h1 className="text-2xl font-semibold">{listing.title ?? "Novo anúncio"}</h1>
         <span className="rounded-full bg-surface px-2.5 py-0.5 text-xs font-semibold">{LISTING_STATUS_LABEL[listing.status]}</span>
       </div>
       {listing.paused_reason === "moderation" && listing.moderation_note && (

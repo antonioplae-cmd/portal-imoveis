@@ -5,8 +5,8 @@ import { useId, useState } from "react";
 type Point = { day: string; value: number };
 
 /** Cor validada (croma e contraste) para barras sobre fundo branco */
-const BAR = "#009e8a";
-const BAR_ACTIVE = "#007a6b";
+const BAR = "#3a775c";
+const BAR_ACTIVE = "#213f32";
 
 const W = 640;
 const H = 200;
@@ -66,8 +66,8 @@ export function DailyBarChart({ title, unit, data }: { title: string; unit: [str
         >
           {ticks.map((t) => (
             <g key={t}>
-              <line x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} stroke="#e7ebea" strokeWidth={1} />
-              <text x={PAD.left - 6} y={y(t)} dy="0.32em" textAnchor="end" fontSize={11} fill="#5b6b69">{t.toLocaleString("pt-BR")}</text>
+              <line x1={PAD.left} x2={W - PAD.right} y1={y(t)} y2={y(t)} stroke="#e7e0d5" strokeWidth={1} />
+              <text x={PAD.left - 6} y={y(t)} dy="0.32em" textAnchor="end" fontSize={11} fill="#6b645a">{t.toLocaleString("pt-BR")}</text>
             </g>
           ))}
           {data.map((d, i) => {
@@ -85,12 +85,12 @@ export function DailyBarChart({ title, unit, data }: { title: string; unit: [str
                   />
                 )}
                 {i % labelEvery === 0 && (
-                  <text x={x + barW / 2} y={H - 8} textAnchor="middle" fontSize={11} fill="#5b6b69">{dayLabel(d.day)}</text>
+                  <text x={x + barW / 2} y={H - 8} textAnchor="middle" fontSize={11} fill="#6b645a">{dayLabel(d.day)}</text>
                 )}
               </g>
             );
           })}
-          <line x1={PAD.left} x2={W - PAD.right} y1={PAD.top + innerH} y2={PAD.top + innerH} stroke="#c9d1cf" strokeWidth={1} />
+          <line x1={PAD.left} x2={W - PAD.right} y1={PAD.top + innerH} y2={PAD.top + innerH} stroke="#d9d0c2" strokeWidth={1} />
         </svg>
         {a && active !== null && (
           <div

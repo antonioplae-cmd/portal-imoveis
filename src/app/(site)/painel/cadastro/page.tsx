@@ -20,7 +20,7 @@ export default async function OnboardingPage({ searchParams }: PageProps<"/paine
   if (adv.owner) {
     return (
       <section>
-        <h1 className="text-2xl font-bold">Meu cadastro</h1>
+        <h1 className="text-2xl font-semibold">Meu cadastro</h1>
         <dl className="mt-6 divide-y divide-line rounded-xl border border-line text-sm">
           <Row label="Tipo">Proprietário</Row>
           <Row label="Nome">{adv.owner.display_name}</Row>
@@ -36,7 +36,7 @@ export default async function OnboardingPage({ searchParams }: PageProps<"/paine
   if (adv.broker && adv.broker.creci_status !== "rejected") {
     return (
       <section>
-        <h1 className="text-2xl font-bold">Meu cadastro</h1>
+        <h1 className="text-2xl font-semibold">Meu cadastro</h1>
         <div className="mt-4"><CreciStatus broker={adv.broker} /></div>
         <dl className="mt-6 divide-y divide-line rounded-xl border border-line text-sm">
           <Row label="Nome profissional">{adv.broker.display_name}</Row>
@@ -54,7 +54,7 @@ export default async function OnboardingPage({ searchParams }: PageProps<"/paine
 
   return (
     <section>
-      <h1 className="text-2xl font-bold">Cadastro de anunciante</h1>
+      <h1 className="text-2xl font-semibold">Cadastro de anunciante</h1>
       {adv.broker?.creci_status === "rejected" && <div className="mt-4"><CreciStatus broker={adv.broker} /></div>}
 
       <div role="tablist" aria-label="Tipo de anunciante" className="mt-6 grid grid-cols-2 gap-2">

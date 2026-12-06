@@ -65,7 +65,7 @@ export function ListingDetail({ listing: l, sameAdvertiser, favorite, favorites,
               <p className="text-sm font-medium text-muted">
                 {PROPERTY_TYPE_LABEL[l.property_type]} · {PURPOSE_LABEL[l.purpose]}
               </p>
-              <h1 className="mt-1 text-2xl font-bold leading-snug">{l.title}</h1>
+              <h1 className="mt-1 text-2xl font-semibold leading-snug">{l.title}</h1>
               <p className="mt-1 flex items-center gap-1 text-muted">
                 <IconPin size={16} /> {l.neighborhood_name}, {l.city_name} - {l.city_uf}
               </p>
@@ -91,13 +91,13 @@ export function ListingDetail({ listing: l, sameAdvertiser, favorite, favorites,
           </ul>
 
           <section className="mt-8" aria-labelledby="descricao">
-            <h2 id="descricao" className="text-lg font-bold">Descrição</h2>
+            <h2 id="descricao" className="text-lg font-semibold">Descrição</h2>
             <div className="mt-2 space-y-3 whitespace-pre-line leading-relaxed text-ink">{l.description}</div>
           </section>
 
           {l.amenities.length > 0 && (
             <section className="mt-8" aria-labelledby="comodidades">
-              <h2 id="comodidades" className="text-lg font-bold">Comodidades</h2>
+              <h2 id="comodidades" className="text-lg font-semibold">Comodidades</h2>
               <ul className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {l.amenities.map((a) => (
                   <li key={a} className="flex items-center gap-2 text-sm">
@@ -110,7 +110,7 @@ export function ListingDetail({ listing: l, sameAdvertiser, favorite, favorites,
 
           {video && (
             <section className="mt-8" aria-labelledby="video">
-              <h2 id="video" className="text-lg font-bold">Vídeo</h2>
+              <h2 id="video" className="text-lg font-semibold">Vídeo</h2>
               <video controls preload="metadata" poster={mediaUrl(video.poster_path) ?? undefined} className="mt-3 aspect-video w-full rounded-xl bg-black">
                 <source src={mediaUrl(video.storage_path)!} />
               </video>
@@ -118,7 +118,7 @@ export function ListingDetail({ listing: l, sameAdvertiser, favorite, favorites,
           )}
 
           <section className="mt-8" aria-labelledby="localizacao">
-            <h2 id="localizacao" className="text-lg font-bold">Localização</h2>
+            <h2 id="localizacao" className="text-lg font-semibold">Localização</h2>
             <p className="mt-1 text-sm text-muted">
               {l.show_exact_address
                 ? `${l.neighborhood_name}, ${l.city_name}.`
@@ -198,7 +198,7 @@ export function ListingDetail({ listing: l, sameAdvertiser, favorite, favorites,
 
       {sameAdvertiser.length > 0 && (
         <section className="mt-12" aria-labelledby="mesmo-anunciante">
-          <h2 id="mesmo-anunciante" className="text-xl font-bold">Mais imóveis de {l.advertiser_name}</h2>
+          <h2 id="mesmo-anunciante" className="text-xl font-semibold">Mais imóveis de {l.advertiser_name}</h2>
           <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {sameAdvertiser.slice(0, 6).map((item) => (
               <ListingCard key={item.id} listing={item} favorite={favorites.has(item.id)} vitrineSlug={vitrineSlug} showBand={false} />

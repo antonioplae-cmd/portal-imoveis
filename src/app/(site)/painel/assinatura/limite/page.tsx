@@ -23,7 +23,7 @@ export default async function ChooseListingsPage() {
   return (
     <div className="max-w-2xl space-y-4">
       <Link href="/painel/assinatura" className="text-sm text-brand-700 underline">Voltar para a assinatura</Link>
-      <h1 className="text-2xl font-bold">Quais anúncios ficam no ar?</h1>
+      <h1 className="text-2xl font-semibold">Quais anúncios ficam no ar?</h1>
       <p className="text-sm text-muted">
         {limit === null
           ? "Seu plano não tem limite de anúncios ativos."

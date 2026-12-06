@@ -32,14 +32,14 @@ export default async function PlansPage() {
 
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-10">
-      <h1 className="text-3xl font-bold">Planos e preços</h1>
+      <h1 className="text-3xl font-semibold">Planos e preços</h1>
       <p className="mt-2 max-w-2xl text-muted">
         Quem procura imóvel usa o site de graça. Quem anuncia paga uma assinatura mensal fixa: <strong className="text-ink">nunca cobramos por contato recebido</strong>.
         Cancele quando quiser, sem multa.
       </p>
 
       <section className="mt-8 rounded-2xl bg-brand-900 p-6 text-white sm:p-8" aria-labelledby="fundador">
-        <h2 id="fundador" className="text-2xl font-bold">Programa Fundador</h2>
+        <h2 id="fundador" className="text-2xl font-semibold">Programa Fundador</h2>
         <p className="mt-2 max-w-2xl text-brand-100">
           Os {RULES.founderSlots} primeiros corretores com CRECI verificado ganham o plano Destaque grátis por {RULES.founderMonths} meses.
           Não pedimos cartão. No fim do período, você escolhe um plano ou continua no Grátis.
@@ -51,7 +51,7 @@ export default async function PlansPage() {
       </section>
 
       <section className="mt-12" aria-labelledby="corretores">
-        <h2 id="corretores" className="text-2xl font-bold">Para corretores e imobiliárias</h2>
+        <h2 id="corretores" className="text-2xl font-semibold">Para corretores e imobiliárias</h2>
         <p className="mt-1 text-sm text-muted">
           Todos os anúncios ativos aparecem na busca, em qualquer plano. Os destaques ficam em faixas identificadas.{" "}
           <Link href="/como-ordenamos" className="underline">Como ordenamos</Link>
@@ -105,7 +105,7 @@ export default async function PlansPage() {
 
       {owner && (
         <section className="mt-12" aria-labelledby="proprietarios">
-          <h2 id="proprietarios" className="text-2xl font-bold">Para proprietários</h2>
+          <h2 id="proprietarios" className="text-2xl font-semibold">Para proprietários</h2>
           <p className="mt-1 max-w-2xl text-sm text-muted">
             Para quem anuncia o próprio imóvel, sem corretor. Exige CPF, telefone confirmado e a declaração de que você é o dono. O anúncio passa pela moderação antes de entrar no ar.
           </p>
@@ -116,7 +116,7 @@ export default async function PlansPage() {
       )}
 
       <section className="mt-12" aria-labelledby="investidores">
-        <h2 id="investidores" className="text-2xl font-bold">Para investidores</h2>
+        <h2 id="investidores" className="text-2xl font-semibold">Para investidores</h2>
         <p className="mt-1 max-w-2xl text-sm text-muted">
           Alertas de imóveis anunciados abaixo do preço médio do bairro. As informações são estimativas e não são recomendação de investimento.
         </p>
@@ -128,7 +128,7 @@ export default async function PlansPage() {
       </section>
 
       <section className="mt-12 max-w-3xl" aria-labelledby="duvidas">
-        <h2 id="duvidas" className="text-2xl font-bold">Dúvidas frequentes</h2>
+        <h2 id="duvidas" className="text-2xl font-semibold">Dúvidas frequentes</h2>
         <dl className="mt-4 space-y-5">
           <div>
             <dt className="font-semibold">Como é feito o pagamento?</dt>

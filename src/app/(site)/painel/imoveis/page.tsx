@@ -57,7 +57,7 @@ export default async function MyListingsPage({ searchParams }: PageProps<"/paine
         </p>
       )}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">{adv.kind === "owner" ? "Meu imóvel" : "Meus imóveis"}</h1>
+        <h1 className="text-2xl font-semibold">{adv.kind === "owner" ? "Meu imóvel" : "Meus imóveis"}</h1>
         <Link href="/painel/imoveis/novo" className={primaryButton}>Cadastrar imóvel</Link>
       </div>
       <p className="text-sm text-muted">

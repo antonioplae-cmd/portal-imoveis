@@ -18,7 +18,7 @@ export default async function TeamPage({ searchParams }: PageProps<"/painel/equi
   if (!agencyId) {
     return (
       <div className="max-w-2xl space-y-4">
-        <h1 className="text-2xl font-bold">Equipe</h1>
+        <h1 className="text-2xl font-semibold">Equipe</h1>
         <p className="text-muted">Com o plano Imobiliária, você reúne até 10 corretores, divide os destaques da semana e pode distribuir os contatos em rodízio.</p>
         <Link href="/assinar/imobiliaria" className="font-semibold text-brand-700 underline">Conhecer o plano Imobiliária</Link>
       </div>
@@ -42,7 +42,7 @@ export default async function TeamPage({ searchParams }: PageProps<"/painel/equi
     <div className="max-w-3xl space-y-8">
       {convite === "aceito" && <p role="status" className="rounded-lg bg-brand-50 px-4 py-3 text-brand-900">Pronto: você agora faz parte da equipe.</p>}
       <div>
-        <h1 className="text-2xl font-bold">Equipe · {agency.name}</h1>
+        <h1 className="text-2xl font-semibold">Equipe · {agency.name}</h1>
         <p className="mt-1 text-sm text-muted">
           {seats === null
             ? "A imobiliária está sem plano ativo. Os corretores usam o próprio plano (ou o Grátis)."

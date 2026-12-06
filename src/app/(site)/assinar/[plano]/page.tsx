@@ -63,7 +63,7 @@ export default async function CheckoutPage({ params }: PageProps<"/assinar/[plan
   return (
     <div className="mx-auto w-full max-w-xl px-4 py-10">
       <Link href="/planos" className="text-sm text-brand-700 underline">Ver todos os planos</Link>
-      <h1 className="mt-3 text-2xl font-bold">Plano {plan.name}</h1>
+      <h1 className="mt-3 text-2xl font-semibold">Plano {plan.name}</h1>
       <p className="mt-1 text-lg"><strong>{formatPlanPrice(plan.price_cents)}</strong> <span className="text-muted">por mês</span></p>
       {config && (
         <ul className="mt-4 space-y-1 text-sm">

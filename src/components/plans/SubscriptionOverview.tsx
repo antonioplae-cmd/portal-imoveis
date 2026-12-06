@@ -50,7 +50,7 @@ export function SubscriptionOverview({
       {flash && FLASH[flash] && <p role="status" className="rounded-lg bg-brand-50 px-4 py-3 text-brand-900">{FLASH[flash]}</p>}
 
       <section className="rounded-xl border border-line p-5" aria-labelledby="plano-atual">
-        <h2 id="plano-atual" className="text-sm font-semibold uppercase tracking-wide text-muted">Plano atual</h2>
+        <h2 id="plano-atual" className="font-sans text-sm font-medium text-muted">Plano atual</h2>
         {cur ? (
           <>
             <p className="mt-1 text-2xl font-bold" data-testid="current-plan">{cur.plan.name}</p>

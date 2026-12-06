@@ -9,7 +9,7 @@ export default async function AdminHome() {
   ]);
   return (
     <div>
-      <h1 className="text-2xl font-bold">Administração</h1>
+      <h1 className="text-2xl font-semibold">Administração</h1>
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         <Link href="/admin/creci" className="rounded-xl border border-line p-5 hover:border-brand-300">
           <p className="text-sm text-muted">CRECIs aguardando verificação</p>

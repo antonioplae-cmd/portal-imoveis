@@ -1,43 +1,52 @@
 @import "tailwindcss";
 
 /*
- * Cores sóbrias com uma cor de destaque.
- * brand: verde-petróleo (confiança); accent: âmbar (destaques e chamadas).
- * Contrastes conferidos para texto sobre fundo (AA).
+ * Identidade Quadra.
+ * Tons naturais: papel quente no fundo, verde-pinho (confiança) e argila (destaques).
+ * Tipografia: serifa editorial nos títulos e uma grotesca sóbria no texto.
+ * Contrastes conferidos (AA): muted sobre papel 5,5:1; ink sobre argila-400 5,2:1.
  */
 @theme {
-  --color-brand-50: #eef7f6;
-  --color-brand-100: #d5ecea;
-  --color-brand-200: #acd8d4;
-  --color-brand-300: #78bcb6;
-  --color-brand-400: #4a9c96;
-  --color-brand-500: #2f807b;
-  --color-brand-600: #226663;
-  --color-brand-700: #1d5250;
-  --color-brand-800: #1a4341;
-  --color-brand-900: #163837;
-  --color-brand-950: #0a2121;
+  --color-brand-50: #eff5f1;
+  --color-brand-100: #d8e8de;
+  --color-brand-200: #b3d1bf;
+  --color-brand-300: #84b39a;
+  --color-brand-400: #579377;
+  --color-brand-500: #3a775c;
+  --color-brand-600: #2d6049;
+  --color-brand-700: #264f3d;
+  --color-brand-800: #213f32;
+  --color-brand-900: #1c3329;
+  --color-brand-950: #0f1e17;
 
-  --color-accent-50: #fff8eb;
-  --color-accent-100: #feeac7;
-  --color-accent-200: #fdd48a;
-  --color-accent-300: #fcb84d;
-  --color-accent-400: #fb9f24;
-  --color-accent-500: #e67e0b;
-  --color-accent-600: #c25b06;
-  --color-accent-700: #9b3f09;
+  --color-accent-50: #fbf1ec;
+  --color-accent-100: #f5ddd1;
+  --color-accent-200: #ebbba4;
+  --color-accent-300: #df9575;
+  --color-accent-400: #d2744f;
+  --color-accent-500: #bf5a35;
+  --color-accent-600: #a2472a;
+  --color-accent-700: #823923;
 
-  --color-ink: #1c2526;
-  --color-muted: #586566;
-  --color-line: #e3e8e8;
-  --color-surface: #f6f8f8;
+  --color-ink: #1e1b16;
+  --color-muted: #6b645a;
+  --color-line: #e7e0d5;
+  --color-surface: #f3eee6;
+  --color-paper: #fbf8f3;
 
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-serif), ui-serif, Georgia, "Times New Roman", serif;
+
+  /* Cantos mais discretos: menos cara de "cartão de app" */
+  --radius-md: 0.3125rem;
+  --radius-lg: 0.375rem;
+  --radius-xl: 0.5rem;
+  --radius-2xl: 0.625rem;
 }
 
 html {
   color: var(--color-ink);
-  background: #fff;
+  background: var(--color-paper);
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -45,11 +54,23 @@ body {
   font-family: var(--font-sans);
 }
 
+@layer base {
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  ::selection {
+    background: var(--color-brand-100);
+  }
+}
+
 /* Foco visível para navegação por teclado */
 :focus-visible {
   outline: 3px solid var(--color-accent-400);
   outline-offset: 2px;
-  border-radius: 6px;
+  border-radius: 4px;
 }
 
 /* Leaflet */
@@ -58,7 +79,7 @@ body {
   z-index: 0;
 }
 .price-marker {
-  background: #fff;
+  background: var(--color-paper);
   border: 1px solid var(--color-brand-700);
   color: var(--color-brand-900);
   border-radius: 999px;
@@ -66,7 +87,7 @@ body {
   font-weight: 700;
   font-size: 12px;
   white-space: nowrap;
-  box-shadow: 0 1px 4px rgb(0 0 0 / 0.25);
+  box-shadow: 0 1px 3px rgb(30 27 22 / 0.25);
   transform: translate(-50%, -50%);
   display: inline-block;
 }

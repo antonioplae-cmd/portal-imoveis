@@ -47,7 +47,7 @@ export default async function CreciQueue() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">Verificação de CRECI</h1>
+      <h1 className="text-2xl font-semibold">Verificação de CRECI</h1>
       <p className="mt-1 max-w-3xl text-sm text-muted">
         Para cada cadastro: (1) abra a consulta pública do CRECI regional e confirme que o número existe, está ativo e pertence ao nome informado;
         (2) confira se a carteira e a selfie mostram a mesma pessoa e o mesmo número. Só aprove se as duas coisas baterem.

@@ -40,7 +40,7 @@ export default async function ModerationQueue() {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold">Moderação de anúncios</h1>
+      <h1 className="text-2xl font-semibold">Moderação de anúncios</h1>
       <p className="mt-1 text-sm text-muted">Anúncios de proprietário passam por aqui antes de entrar no ar. Confira se fotos, texto e preço são coerentes e se não há dados de contato no texto.</p>
       {rows.length === 0 && <p className="mt-8 rounded-xl bg-surface p-6 text-center text-muted">Nenhum anúncio aguardando revisão.</p>}
       <ul className="mt-6 space-y-6">

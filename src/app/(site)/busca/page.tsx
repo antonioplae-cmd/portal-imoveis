@@ -51,7 +51,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/busca">) 
   const list = (
     <div className="px-4 py-5 lg:pr-6">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="text-xl font-bold">
+        <h1 className="text-xl font-semibold">
           {result.total.toLocaleString("pt-BR")} {result.total === 1 ? "imóvel" : "imóveis"} {purposeLabel} em {city.name}
         </h1>
         <Link href="/como-ordenamos" className="flex items-center gap-1 text-sm text-muted underline">
@@ -69,7 +69,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/busca">) 
       {result.sections.map((section) => (
         <section key={section.band} className="mt-6" aria-labelledby={`faixa-${section.band}`}>
           <div className="mb-3 flex items-baseline gap-3">
-            <h2 id={`faixa-${section.band}`} className="text-base font-bold">{section.label}</h2>
+            <h2 id={`faixa-${section.band}`} className="text-base font-semibold">{section.label}</h2>
             <p className="text-xs text-muted">{BAND_HELP[section.band]}</p>
           </div>
           <div className="grid gap-5 sm:grid-cols-2">

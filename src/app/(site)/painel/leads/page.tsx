@@ -24,7 +24,7 @@ export default async function LeadsPage({ searchParams }: PageProps<"/painel/lea
 
   return (
     <div className="space-y-5">
-      <h1 className="text-2xl font-bold">Contatos</h1>
+      <h1 className="text-2xl font-semibold">Contatos</h1>
       <p className="text-sm text-muted">Todos os telefones foram confirmados por código. Você não paga por contato. Responda rápido: quem responde no mesmo dia fecha mais negócios.</p>
       <nav aria-label="Filtrar contatos" className="flex flex-wrap gap-2">
         {[["", "Todos"], ...Object.entries(LEAD_STATUS_LABEL)].map(([k, label]) => (

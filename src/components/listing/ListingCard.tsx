@@ -26,8 +26,8 @@ export function ListingCard({ listing: l, favorite = false, vitrineSlug, priorit
   return (
     <article
       data-listing-id={l.id}
-      className={`group relative overflow-hidden rounded-xl border bg-white transition hover:shadow-md ${
-        showBand && l.active_boost === "topo" ? "border-brand-800" : showBand && l.active_boost === "destaque" ? "border-accent-300" : "border-line"
+      className={`group relative overflow-hidden rounded-xl border bg-white transition hover:border-brand-300 hover:shadow-[0_2px_10px_rgb(30_27_22/0.08)] ${
+        showBand && l.active_boost === "topo" ? "border-brand-800" : showBand && l.active_boost === "destaque" ? "border-accent-400" : "border-line"
       } ${isRow ? "sm:flex" : ""}`}
     >
       <div className={`relative aspect-[3/2] bg-surface ${isRow ? "sm:aspect-auto sm:w-80 sm:shrink-0" : ""}`}>
@@ -51,7 +51,7 @@ export function ListingCard({ listing: l, favorite = false, vitrineSlug, priorit
       </div>
 
       <div className="flex flex-1 flex-col gap-2 p-4">
-        <p className="text-xl font-bold text-ink">
+        <p className="text-xl font-semibold tracking-tight text-ink">
           {formatBRL(l.price_cents)}
           {l.purpose === "rent" && <span className="text-sm font-medium text-muted">/mês</span>}
         </p>

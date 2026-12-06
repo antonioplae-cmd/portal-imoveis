@@ -34,7 +34,7 @@ export default async function SimulatedPaymentPage({ params }: PageProps<"/assin
       <p className="rounded-lg border border-dashed border-amber-400 bg-amber-50 px-3 py-2 text-sm text-amber-900">
         Página de pagamento <strong>simulada</strong> (versão de teste). Com o Asaas ligado, aqui abre a página de cobrança dele. Nada é cobrado.
       </p>
-      <h1 className="mt-6 text-2xl font-bold">Plano {c.plans.name}</h1>
+      <h1 className="mt-6 text-2xl font-semibold">Plano {c.plans.name}</h1>
       <p className="mt-1">{formatBRL(p.amount_cents)} · vence em {formatDate(p.due_date)}</p>
       {p.status === "paid" ? (
         <p role="status" className="mt-6 rounded-lg bg-brand-50 px-4 py-3 text-brand-900">Esta cobrança já foi paga.</p>

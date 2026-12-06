@@ -16,7 +16,7 @@ export default async function SignUpPage({ searchParams }: PageProps<"/cadastrar
   }
   return (
     <div className="mx-auto max-w-xl px-4 py-12">
-      <h1 className="text-2xl font-bold">Criar conta</h1>
+      <h1 className="text-2xl font-semibold">Criar conta</h1>
       <p className="mt-1 text-muted">Leva menos de um minuto.</p>
       <div className="mt-6">
         <SignUpForm initialProfile={initial} />

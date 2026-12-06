@@ -10,7 +10,7 @@ const ATTRIBUTION = process.env.NEXT_PUBLIC_MAP_ATTRIBUTION ?? "&copy; OpenStree
 
 const pin = L.divIcon({
   className: "",
-  html: `<svg width="32" height="40" viewBox="0 0 24 30" style="transform:translate(-50%,-100%)"><path d="M12 29s-9-8.3-9-16a9 9 0 0 1 18 0c0 7.7-9 16-9 16Z" fill="#163837"/><circle cx="12" cy="13" r="3.5" fill="#fff"/></svg>`,
+  html: `<svg width="32" height="40" viewBox="0 0 24 30" style="transform:translate(-50%,-100%)"><path d="M12 29s-9-8.3-9-16a9 9 0 0 1 18 0c0 7.7-9 16-9 16Z" fill="#1c3329"/><circle cx="12" cy="13" r="3.5" fill="#fff"/></svg>`,
   iconSize: [0, 0],
 });
 
@@ -22,7 +22,7 @@ export default function ListingMap({ lat, lng, exact }: { lat: number; lng: numb
       {exact ? (
         <Marker position={[lat, lng]} icon={pin} />
       ) : (
-        <Circle center={[lat, lng]} radius={RULES.approximateRadiusMeters} pathOptions={{ color: "#226663", fillColor: "#4a9c96", fillOpacity: 0.25, weight: 2 }} />
+        <Circle center={[lat, lng]} radius={RULES.approximateRadiusMeters} pathOptions={{ color: "#2d6049", fillColor: "#579377", fillOpacity: 0.25, weight: 2 }} />
       )}
     </MapContainer>
   );

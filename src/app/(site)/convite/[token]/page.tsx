@@ -27,7 +27,7 @@ export default async function InvitePage({ params, searchParams }: PageProps<"/c
 
   return (
     <div className="mx-auto w-full max-w-lg px-4 py-12">
-      <h1 className="text-2xl font-bold">Convite para equipe</h1>
+      <h1 className="text-2xl font-semibold">Convite para equipe</h1>
       {error ? (
         <>
           <p role="alert" className="mt-4 rounded-lg bg-red-50 px-4 py-3 text-red-800">{ERRORS[error] ?? "Não foi possível aceitar o convite."}</p>

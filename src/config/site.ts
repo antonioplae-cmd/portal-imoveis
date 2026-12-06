@@ -3,7 +3,7 @@
  * Para trocar o nome do site, mude apenas SITE.name.
  */
 export const SITE = {
-  name: "[NOME DA PLATAFORMA]",
+  name: "Quadra",
   tagline: "Imóveis direto com quem anuncia, sem pagar por lead",
   description:
     "Portal de imóveis com corretores verificados, leads confirmados por telefone e preço comparado com o bairro.",
