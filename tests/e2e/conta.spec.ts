@@ -31,3 +31,18 @@ test("cadastro escolhe o perfil de proprietário pela URL", async ({ page }) => 
   await expect(page.getByRole("radio", { name: /Sou proprietário/ })).toBeChecked();
   await expect(page.getByText("O plano Proprietário permite 1 anúncio ativo")).toBeVisible();
 });
+
+test("conta criada sem confirmação de e-mail consegue entrar na versão de teste", async ({ page }) => {
+  const { createClient } = await import("@supabase/supabase-js");
+  const { config } = await import("dotenv");
+  config({ path: ".env.local" });
+  const admin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SECRET_KEY!, { auth: { persistSession: false } });
+  const email = `e2e-sem-confirmar-${Date.now()}-${Math.floor(Math.random() * 1e6)}@exemplo.invalid`;
+  const { error } = await admin.auth.admin.createUser({ email, password: "senha-segura-123", email_confirm: false });
+  expect(error).toBeNull();
+  await page.goto("/entrar");
+  await page.getByLabel("E-mail").fill(email);
+  await page.getByLabel("Senha").fill("senha-segura-123");
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page).toHaveURL(/\/conta/);
+});

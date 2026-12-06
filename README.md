@@ -55,6 +55,8 @@ MVP de um portal de imóveis no modelo de assinatura: corretores, imobiliárias 
 
 A faixa "Versão de teste" e o bloqueio do Google ficam ligados até `NEXT_PUBLIC_SITE_MODE=production`.
 
+**Cadastro e e-mail:** na versão de teste a conta é confirmada na hora, sem e-mail, porque o envio padrão do Supabase só entrega para a equipe do projeto. Antes de lançar, configure um e-mail próprio no Supabase (**Authentication → Emails → SMTP**, por exemplo com o Resend); em modo produção a confirmação por e-mail volta a valer. `AUTH_AUTO_CONFIRM=1` ou `0` força um dos comportamentos.
+
 ### Ligar o Asaas (sandbox)
 
 1. Em sandbox.asaas.com, vá em **Integrações → Chave de API** e gere a chave.

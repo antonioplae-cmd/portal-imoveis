@@ -203,7 +203,9 @@ test("proprietário: cadastro com CPF, anúncio vai para revisão e admin aprova
   await page.getByRole("link", { name: "Continuar" }).click();
   await page.getByLabel("Aluguel mensal (R$)").fill("4.500");
   await page.getByRole("button", { name: "Salvar e continuar" }).click();
-  await page.getByLabel("Título").fill("Casa com 3 quartos para alugar no Butantã");
+  // Título único por rodada (rodadas anteriores podem ter deixado anúncios na fila)
+  const title = `Casa com 3 quartos para alugar no Butantã ${Array.from({ length: 6 }, () => "abcdefghjkmnpqrstuvwxyz"[Math.floor(Math.random() * 23)]).join("")}`;
+  await page.getByLabel("Título").fill(title);
   await page.getByLabel("Descrição").fill("Casa térrea com 3 quartos, quintal e garagem. Rua tranquila, perto de comércio e de pontos de ônibus. Ligue: 11 98888-7777");
   await page.getByRole("button", { name: "Salvar e continuar" }).click();
   await expect(page.getByText(/Tire telefone, e-mail e links/)).toBeVisible();
@@ -214,7 +216,7 @@ test("proprietário: cadastro com CPF, anúncio vai para revisão e admin aprova
 
   const admin = await asAdmin(browser);
   await admin.page.goto("/admin/anuncios");
-  const item = admin.page.getByTestId("moderation-item").filter({ hasText: "Casa com 3 quartos para alugar no Butantã" }).first();
+  const item = admin.page.getByTestId("moderation-item").filter({ hasText: title });
   await item.getByRole("button", { name: "Aprovar e publicar" }).click();
   await expect(item).toHaveCount(0);
   await admin.ctx.close();

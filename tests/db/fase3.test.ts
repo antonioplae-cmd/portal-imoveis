@@ -248,14 +248,15 @@ describe("Programa Fundador", () => {
     const joao = await userId("joao");
     await tx(async ({ q, as }) => {
       const [{ before }] = await q<{ before: number }>("select founder_slots_remaining() as before");
-      expect(before).toBe(RULES.founderSlots); // corretores de exemplo não contam
+      const [{ real }] = await q<{ real: number }>("select count(*)::int as real from brokers where is_founder and not is_sample");
+      expect(before).toBe(RULES.founderSlots - real); // corretores de exemplo não contam
 
       const [{ r: pending }] = await q<{ r: { granted: boolean; reason: string } }>("select grant_founder($1) as r", [joao]);
       expect(pending).toMatchObject({ granted: false, reason: "not_approved" });
 
       await q("update brokers set creci_status = 'approved', is_sample = false where profile_id = $1", [joao]);
       const [{ r }] = await q<{ r: { granted: boolean; remaining: number } }>("select grant_founder($1) as r", [joao]);
-      expect(r).toMatchObject({ granted: true, remaining: RULES.founderSlots - 1 });
+      expect(r).toMatchObject({ granted: true, remaining: before - 1 });
       expect(await planOf(q, joao)).toBe("destaque");
       const [s] = await q<{ provider: string; months: number }>(
         `select provider, round(extract(epoch from current_period_end - now()) / 86400 / 30)::int as months
@@ -269,7 +270,7 @@ describe("Programa Fundador", () => {
 
       await as(joao);
       const [{ after }] = await q<{ after: number }>("select founder_slots_remaining() as after");
-      expect(after).toBe(RULES.founderSlots - 1);
+      expect(after).toBe(before - 1);
       await expect(q("select grant_founder($1)", [joao])).rejects.toThrow(/permission denied/);
     });
   });
