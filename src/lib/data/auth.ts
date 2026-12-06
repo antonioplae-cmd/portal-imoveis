@@ -15,7 +15,9 @@ export const getCurrentUser = cache(async (): Promise<CurrentUser | null> => {
   const { data, error } = await supabase.auth.getClaims();
   const sub = data?.claims?.sub;
   if (error || !sub) return null;
-  const { data: profile } = await supabase.from("profiles").select("full_name, role").eq("id", sub).maybeSingle();
+  const { data: profile } = await supabase.from("profiles").select("full_name, role, suspended_at").eq("id", sub).maybeSingle();
+  // Conta suspensa pela equipe: o login já é bloqueado no Auth; uma sessão aberta antes deixa de valer aqui
+  if (profile?.suspended_at) return null;
   return {
     id: sub,
     email: (data.claims.email as string | undefined) ?? null,

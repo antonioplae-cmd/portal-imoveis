@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/data/admin";
+import { flagDuplicates } from "@/lib/server/duplicates";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { sendEmail } from "@/lib/email";
 import { SITE } from "@/config/site";
@@ -109,6 +110,7 @@ export async function moderateListing(formData: FormData) {
     .eq("status", "pending_review")
     .select("advertiser_id, title")
     .single();
+  if (listing && d.decision === "approve") await flagDuplicates(d.listingId);
   await db.from("audit_log").insert({
     actor_id: admin.id,
     action: d.decision === "approve" ? "listing_approved" : "listing_rejected",

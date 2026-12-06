@@ -34,6 +34,9 @@ export const LISTING_RULES = {
   boostDays: 7,
   /** Lado maior das fotos depois de reduzidas no navegador */
   photoMaxSide: 1920,
+  /** Vídeo: um por anúncio, até 60 s e 50 MB (limite de arquivo do Supabase grátis) */
+  videoMaxSeconds: 60,
+  videoMaxMb: 50,
 } as const;
 
 /** Código de verificação por telefone */

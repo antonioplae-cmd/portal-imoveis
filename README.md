@@ -177,6 +177,20 @@ DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres
 
 Painel do banco (Supabase Studio): http://127.0.0.1:54323 · E-mails de teste: http://127.0.0.1:54324
 
+**Feed de vídeos e administração (Fase 5):**
+- **Vídeo do anúncio:** na etapa "Fotos", o anunciante sobe um vídeo vertical (MP4 ou WEBM, até 60 segundos e 50 MB, um por anúncio). O navegador lê a duração e gera a capa; o banco recusa vídeo acima de 60 s.
+- **Feed** (`/feed`, "Vídeos" no menu): tela cheia, um vídeo por vez, rolando para o próximo. Toca sem som até o toque, tem filtro por cidade, botões de salvar e contato e "Ver imóvel". Entram anúncios ativos com vídeo de planos que incluem o feed (Essencial, Destaque, Topo e Imobiliária), na ordem da prioridade do plano e, dentro dela, num rodízio que muda todo dia. Cada vídeo assistido conta nas estatísticas.
+- **Denúncias:** "Denunciar anúncio" na página do imóvel, com login, uma denúncia aberta por pessoa e anúncio e até 10 por dia. Texto com telefone ou link é removido. A equipe decide em `/admin/denuncias`: pausar (com o motivo, que o anunciante recebe por e-mail) ou descartar.
+- **Duplicados:** ao publicar ou trocar fotos, o banco procura o mesmo endereço normalizado com a mesma finalidade, os mesmos quartos e área parecida (até 10% ou 3 m²), e fotos quase iguais (dHash a até 6 bits). Só cria a suspeita: nada sai do ar sozinho. Em `/admin/duplicados` a equipe compara lado a lado e pausa um dos dois ou descarta.
+- **Administração** (`/admin`):
+  - Filas de trabalho com contagem.
+  - Receita mensal recorrente (separando a das assinaturas de exemplo), assinaturas pagas, imóveis no ar e contatos dos últimos 30 dias, com gráfico por dia e tabela.
+  - Corretores aprovados por plano, receita por plano e imóveis no ar por cidade.
+  - `/admin/leads-contestados`: aceitar (o contato sai das estatísticas do anunciante) ou recusar, com observação por e-mail.
+  - `/admin/usuarios`: busca por e-mail ou nome; suspender (bloqueia o login, tira os anúncios do ar e cancela visitas futuras) e reativar; plano cortesia de 1 a 12 meses, sem cobrança, para o tipo de conta certo.
+  - `/admin/planos`: assinaturas e receita por plano, e tirar ou voltar um plano da venda (quem já assina continua). Preços e limites mudam por migração, para não alterar cobranças sem querer.
+- Os vídeos de exemplo (`scripts/sample-videos/`) foram gerados por código com `npx tsx scripts/make-sample-videos.ts`, que precisa do ffmpeg instalado. O seed só os envia ao Storage, então o deploy não precisa de ffmpeg.
+
 ## Comandos
 
 | Comando | O que faz |
@@ -194,7 +208,7 @@ Painel do banco (Supabase Studio): http://127.0.0.1:54323 · E-mails de teste: h
 
 ```
 supabase/migrations/   tabelas, RLS, busca e dados de referência (SQL)
-scripts/               seed e gerador de fotos ilustrativas
+scripts/               seed e geradores de fotos e vídeos ilustrativos
 src/config/            nome do site, regras de negócio
 src/lib/domain/        regras puras (faixas, CPF, telefone, CRECI, preço, dHash), testadas com Vitest
 src/lib/data/          consultas ao banco (servidor)
@@ -203,7 +217,8 @@ src/lib/otp/           código de verificação por telefone (simulado por enqua
 src/lib/creci/         verificação do CRECI (manual; interface para automática)
 src/app/(site)/        páginas do portal
 src/app/(site)/painel/ painel do anunciante (cadastro, imóveis, contatos, estatísticas)
-src/app/(site)/admin/  verificação de CRECI e moderação
+src/app/(site)/admin/  métricas, filas de conferência, denúncias, duplicados, usuários e planos
+src/app/feed/          feed de vídeos em tela cheia
 src/app/c/[slug]/      vitrine exclusiva do corretor (sem concorrentes)
 tests/                 unit (Vitest), db (RLS) e e2e (Playwright)
 ```

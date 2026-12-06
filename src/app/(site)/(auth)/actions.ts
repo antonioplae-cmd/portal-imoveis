@@ -49,6 +49,9 @@ export async function signIn(_: FormState, formData: FormData): Promise<FormStat
       return { error: "Confirme o seu e-mail pelo link que enviamos antes de entrar.", fields: { email: parsed.data.email } };
     }
   }
+  if (error?.code === "user_banned") {
+    return { error: "Esta conta está suspensa. Fale com a equipe pelo e-mail de contato do site.", fields: { email: parsed.data.email } };
+  }
   if (error) {
     if (error.code !== "invalid_credentials") console.error("[entrar]", error.code, error.message);
     return { error: "E-mail ou senha incorretos.", fields: { email: parsed.data.email } };

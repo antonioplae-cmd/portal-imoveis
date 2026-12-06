@@ -10,7 +10,7 @@ export const ListingMapLazy = dynamic(() => import("@/components/map/ListingMap"
   loading: () => <div className="grid h-full place-items-center bg-surface text-sm text-muted">Carregando mapa…</div>,
 });
 
-function sessionHash(): string {
+export function sessionHash(): string {
   const key = "sid";
   let v = localStorage.getItem(key);
   if (!v) {

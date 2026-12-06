@@ -4,6 +4,7 @@ import { PROPERTY_TYPE_LABEL, PURPOSE_LABEL, type PropertyType, type ListingPurp
 import { formatArea, formatBRL } from "@/lib/format";
 import { mediaUrl } from "@/lib/urls";
 import { moderateListing } from "../actions";
+import { advertiserNames } from "@/lib/data/admin";
 import { inputClass } from "@/components/forms/ui";
 
 export const dynamic = "force-dynamic";
@@ -34,14 +35,12 @@ export default async function ModerationQueue() {
     .eq("status", "pending_review")
     .order("updated_at", { ascending: true });
   const rows = (data ?? []) as unknown as Row[];
-  const ids = [...new Set(rows.map((r) => r.advertiser_id))];
-  const { data: owners } = ids.length ? await db.from("owners").select("profile_id, display_name").in("profile_id", ids) : { data: [] };
-  const ownerName = new Map((owners ?? []).map((o) => [o.profile_id, o.display_name]));
+  const ownerName = await advertiserNames(rows.map((r) => r.advertiser_id));
 
   return (
     <div>
       <h1 className="text-2xl font-semibold">Moderação de anúncios</h1>
-      <p className="mt-1 text-sm text-muted">Anúncios de proprietário passam por aqui antes de entrar no ar. Confira se fotos, texto e preço são coerentes e se não há dados de contato no texto.</p>
+      <p className="mt-1 text-sm text-muted">Anúncios de proprietário e anúncios corrigidos depois de uma denúncia ou duplicidade passam por aqui antes de entrar no ar. Confira se fotos, texto e preço são coerentes e se não há dados de contato no texto.</p>
       {rows.length === 0 && <p className="mt-8 rounded-xl bg-surface p-6 text-center text-muted">Nenhum anúncio aguardando revisão.</p>}
       <ul className="mt-6 space-y-6">
         {rows.map((r) => {

@@ -30,7 +30,7 @@ export type OwnerRecord = {
 };
 
 export type AdvertiserSummary = {
-  plan: { id: string; name: string; max_active_listings: number | null; weekly_boosts: number; boost_band: string } | null;
+  plan: { id: string; name: string; max_active_listings: number | null; weekly_boosts: number; boost_band: string; feed_videos?: boolean } | null;
   active_listings: number;
   boosts_used: number;
   boosts_shared_with_agency: boolean;

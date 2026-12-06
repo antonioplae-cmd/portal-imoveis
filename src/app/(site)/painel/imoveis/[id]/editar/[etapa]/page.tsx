@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isWizardStep, missingSteps } from "@/lib/domain/listing";
 import { DetailsStep, LocationStep, PriceStep, TextStep, TypeStep } from "@/components/listing-form/Steps";
 import { PhotoManager } from "@/components/listing-form/PhotoManager";
+import { VideoManager } from "@/components/listing-form/VideoManager";
 import { ReviewStep } from "@/components/listing-form/ReviewStep";
 
 export default async function EditStepPage({ params }: PageProps<"/painel/imoveis/[id]/editar/[etapa]">) {
@@ -42,6 +43,12 @@ export default async function EditStepPage({ params }: PageProps<"/painel/imovei
       return (
         <div>
           <PhotoManager listingId={id} userId={adv.user.id} photos={listing.media.filter((m) => m.kind === "photo")} />
+          <VideoManager
+            listingId={id}
+            userId={adv.user.id}
+            video={listing.media.find((m) => m.kind === "video") ?? null}
+            inFeed={!!(await advertiserSummary()).plan?.feed_videos}
+          />
           <div className="mt-6 flex gap-2">
             <Link href={`/painel/imoveis/${id}/editar/detalhes`} className="inline-flex items-center rounded-lg border border-line px-4 py-2.5 text-sm font-semibold hover:bg-surface">Voltar</Link>
             <Link href={`/painel/imoveis/${id}/editar/preco`} className="inline-flex items-center rounded-lg bg-brand-900 px-5 py-2.5 font-semibold text-white hover:bg-brand-800">Continuar</Link>

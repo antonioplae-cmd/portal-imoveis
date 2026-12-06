@@ -5,20 +5,11 @@ import { getCurrentUser, ROLE_LABEL } from "@/lib/data/auth";
 
 export const metadata: Metadata = { title: "Minha conta", robots: { index: false } };
 
-const NEXT_STEPS: Record<string, { text: string; phase: string }> = {
-  broker: { text: "Feed de vídeos dos imóveis", phase: "Fase 5" },
-  agency_admin: { text: "Feed de vídeos dos imóveis", phase: "Fase 5" },
-  owner: { text: "Feed de vídeos dos imóveis", phase: "Fase 5" },
-  investor: { text: "Feed de vídeos dos imóveis", phase: "Fase 5" },
-  admin: { text: "Métricas, denúncias, duplicados e leads contestados", phase: "Fase 5" },
-  buyer: { text: "Feed de vídeos dos imóveis", phase: "Fase 5" },
-};
 
 export default async function AccountPage({ searchParams }: PageProps<"/conta">) {
   const user = await getCurrentUser();
   if (!user) redirect("/entrar?voltar=/conta");
   const { bemvindo } = await searchParams;
-  const next = NEXT_STEPS[user.role];
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-10">
@@ -45,10 +36,17 @@ export default async function AccountPage({ searchParams }: PageProps<"/conta">)
         <span className="font-semibold">Área do investidor</span>
         <span className="mt-1 block text-sm text-muted">Oportunidades e alertas de imóveis abaixo da média do bairro.</span>
       </Link>
-      <div className="mt-6 rounded-xl bg-surface p-5">
-        <p className="font-semibold">Em construção para o seu perfil</p>
-        <p className="mt-1 text-sm text-muted">{next.text} ({next.phase}).</p>
-      </div>
+      {user.role === "admin" ? (
+        <Link href="/admin" className="mt-3 block rounded-xl border border-line p-5 hover:border-brand-300">
+          <span className="font-semibold">Administração</span>
+          <span className="mt-1 block text-sm text-muted">Métricas, filas de conferência, denúncias, duplicados, usuários e planos.</span>
+        </Link>
+      ) : (
+        <Link href="/feed" className="mt-3 block rounded-xl border border-line p-5 hover:border-brand-300">
+          <span className="font-semibold">Vídeos dos imóveis</span>
+          <span className="mt-1 block text-sm text-muted">Tours curtos em vídeo, um por tela: role para ver o próximo.</span>
+        </Link>
+      )}
       <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
         <Link href="/favoritos" className="font-semibold text-brand-700 underline">Ver meus favoritos</Link>
         <Link href="/conta/alertas" className="font-semibold text-brand-700 underline">Buscas salvas</Link>

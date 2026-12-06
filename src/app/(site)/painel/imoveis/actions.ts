@@ -17,6 +17,7 @@ import {
 import { AI_RULES, LISTING_RULES } from "@/config/rules";
 import { withinRateLimit } from "@/lib/server/rate-limit";
 import { getListingCopyProvider } from "@/lib/ai/listing-copy";
+import { flagDuplicates } from "@/lib/server/duplicates";
 
 export type StepState = { error?: string };
 
@@ -265,10 +266,12 @@ export async function registerPhotos(id: string, items: unknown): Promise<{ ok: 
   const fresh = parsed.data.filter((p) => !seen.has(p.sha256) && (seen.add(p.sha256), true));
   let position = photos.length ? Math.max(...photos.map((p) => p.position)) + 1 : 0;
   if (fresh.length) {
-    const { error } = await supabase.from("listing_media").insert(
+    const { error: insertError } = await supabase.from("listing_media").insert(
       fresh.map((p) => ({ listing_id: id, kind: "photo", storage_path: p.path, width: p.width, height: p.height, sha256: p.sha256, dhash: p.dhash, position: position++ })),
     );
-    if (error) return { ok: false, error: "Não foi possível salvar as fotos." };
+    if (insertError) return { ok: false, error: "Não foi possível salvar as fotos." };
+    // Fotos novas num anúncio no ar também passam pela checagem de duplicados
+    if (l.status === "active" || l.status === "pending_review") await flagDuplicates(id);
   }
   // Arquivos repetidos já enviados: remove do Storage
   const dupPaths = parsed.data.filter((p) => !fresh.includes(p)).map((p) => p.path);
@@ -308,6 +311,7 @@ export async function publishListing(id: string): Promise<ActionResult> {
   revalidatePath("/painel", "layout");
   revalidatePath("/busca");
   if (!data.ok) return { ok: false, error: rpcError(data) };
+  await flagDuplicates(id);
   return {
     ok: true,
     message: data.status === "active" ? "Anúncio publicado! Ele já aparece nas buscas." : "Anúncio enviado para revisão. Avisaremos por e-mail quando estiver no ar.",
@@ -352,4 +356,52 @@ export async function deleteDraft(id: string): Promise<void> {
   if (paths.length) await createAdminClient().storage.from("listing-media").remove(paths);
   revalidatePath("/painel", "layout");
   redirect("/painel/imoveis");
+}
+
+// ---------------------------------------------------------------------
+// Vídeo (um por anúncio). O navegador envia o arquivo e a capa ao Storage;
+// aqui conferimos os caminhos e registramos. Um vídeo novo substitui o anterior.
+// ---------------------------------------------------------------------
+const videoSchema = z.object({
+  path: z.string().min(1).max(300).regex(/\.(mp4|webm)$/),
+  posterPath: z.string().min(1).max(300).regex(/\.webp$/),
+  durationS: z.number().positive().max(LISTING_RULES.videoMaxSeconds + 1),
+  width: z.number().int().positive().max(8000),
+  height: z.number().int().positive().max(8000),
+});
+
+export async function registerVideo(id: string, input: unknown): Promise<{ ok: boolean; error?: string }> {
+  const user = await getCurrentUser();
+  if (!user) return { ok: false, error: "Faça login de novo." };
+  const parsed = videoSchema.safeParse(input);
+  if (!parsed.success) return { ok: false, error: `O vídeo precisa ter até ${LISTING_RULES.videoMaxSeconds} segundos.` };
+  const v = parsed.data;
+  const prefix = `${user.id}/${id}/`;
+  if (!v.path.startsWith(prefix) || !v.posterPath.startsWith(prefix)) return { ok: false, error: "Arquivo inválido." };
+  if (!(await getOwnListing(id))) return { ok: false, error: "Anúncio não encontrado." };
+
+  const supabase = await createClient();
+  const { data: old } = await supabase.from("listing_media").delete().eq("listing_id", id).eq("kind", "video").select("storage_path, poster_path");
+  const { error } = await supabase.from("listing_media").insert({
+    listing_id: id, kind: "video", storage_path: v.path, poster_path: v.posterPath,
+    duration_s: Math.round(v.durationS * 10) / 10, width: v.width, height: v.height, position: 0,
+  });
+  if (error) return { ok: false, error: "Não foi possível salvar o vídeo." };
+  const stale = (old ?? []).flatMap((o) => [o.storage_path, o.poster_path]).filter((p): p is string => !!p && p.startsWith(prefix));
+  if (stale.length) await supabase.storage.from("listing-media").remove(stale);
+  revalidatePath(`/painel/imoveis/${id}`, "layout");
+  revalidatePath("/feed");
+  return { ok: true };
+}
+
+export async function deleteVideo(id: string): Promise<void> {
+  const user = await getCurrentUser();
+  if (!user) return;
+  const supabase = await createClient();
+  const { data } = await supabase.from("listing_media").delete().eq("listing_id", id).eq("kind", "video").select("storage_path, poster_path");
+  const prefix = `${user.id}/${id}/`;
+  const files = (data ?? []).flatMap((o) => [o.storage_path, o.poster_path]).filter((p): p is string => !!p && p.startsWith(prefix));
+  if (files.length) await supabase.storage.from("listing-media").remove(files);
+  revalidatePath(`/painel/imoveis/${id}`, "layout");
+  revalidatePath("/feed");
 }

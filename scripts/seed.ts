@@ -11,6 +11,8 @@
 import { config } from "dotenv";
 import { pgClient } from "./db-connection";
 import { createClient } from "@supabase/supabase-js";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { renderWebp, TEMPLATES, type Template } from "./sample-images";
 
 config({ path: ".env.local" });
@@ -475,6 +477,8 @@ async function main() {
     created++;
   }
 
+  await seedPhase5();
+
   const summary = await db.query(`
     select c.name as cidade, l.status, count(*)::int as total,
            count(*) filter (where l.boost_until > now() and l.boost_band <> 'none')::int as com_destaque
@@ -484,6 +488,88 @@ async function main() {
   console.log(`\n${created} imóveis de exemplo criados.`);
   console.log(`Logins de exemplo (senha "${PASSWORD}"): admin@${SAMPLE_DOMAIN}, comprador@${SAMPLE_DOMAIN}, ana@${SAMPLE_DOMAIN} (corretora Topo), paulo@${SAMPLE_DOMAIN} (proprietário), investidor@${SAMPLE_DOMAIN} (plano Investidor)`);
   await db.end();
+}
+
+/**
+ * Fase 5: vídeos ilustrativos no feed, contatos de exemplo nos últimos 30 dias
+ * (para as métricas do admin), um par de anúncios duplicados, uma denúncia e um lead contestado.
+ */
+async function seedPhase5() {
+  console.log("Enviando vídeos ilustrativos e criando dados do painel do admin…");
+  const videos: { path: string; poster: string }[] = [];
+  for (let i = 1; i <= 4; i++) {
+    const path = `sample/video-tour-${i}.mp4`;
+    const poster = `sample/video-tour-${i}.webp`;
+    const dir = join(__dirname, "sample-videos");
+    for (const [p, file, type] of [[path, `tour-${i}.mp4`, "video/mp4"], [poster, `tour-${i}.webp`, "image/webp"]] as const) {
+      const { error } = await supabase.storage.from("listing-media").upload(p, readFileSync(join(dir, file)), { contentType: type, upsert: true });
+      if (error) throw new Error(`Upload ${p}: ${error.message}`);
+    }
+    videos.push({ path, poster });
+  }
+
+  // Vídeo em parte dos anúncios ativos (planos com feed e alguns sem, que mostram o vídeo só na página do imóvel)
+  const { rows: withVideo } = await db.query<{ id: string }>(
+    `select l.id from public.listings l
+     where l.is_sample and l.status = 'active'
+     order by md5(l.id::text) limit 40`,
+  );
+  for (const [i, l] of withVideo.entries()) {
+    const v = videos[i % videos.length];
+    await db.query(
+      `insert into public.listing_media (listing_id, kind, storage_path, poster_path, position, width, height, duration_s, alt_text)
+       values ($1, 'video', $2, $3, 0, 720, 1280, 9, 'Vídeo ilustrativo de exemplo do imóvel')`,
+      [l.id, v.path, v.poster],
+    );
+  }
+
+  // Contatos de exemplo espalhados pelos últimos 30 dias
+  const { rows: active } = await db.query<{ id: string; advertiser_id: string; agency_id: string | null }>(
+    "select id, advertiser_id, agency_id from public.listings where is_sample and status = 'active'",
+  );
+  const first = ["Ana", "Bruno", "Carla", "Diego", "Eva", "Fábio", "Gil", "Helena", "Igor", "Júlia", "Lucas", "Marina"];
+  for (let i = 0; i < 160; i++) {
+    const l = pick(active);
+    const when = new Date(Date.now() - between(0, 29.5) * 86400_000);
+    const phone = `+55119000${String(int(10000, 99999))}`;
+    const { rows } = await db.query(
+      `insert into public.leads (listing_id, advertiser_id, agency_id, buyer_name, buyer_phone_e164, phone_verified_at, message, source, created_at, status)
+       values ($1, $2, $3, $4, $5, $6, $7, 'listing', $6, $8) returning id`,
+      [l.id, l.advertiser_id, l.agency_id, `${pick(first)} (contato de exemplo)`, phone, when, "Olá! Tenho interesse no imóvel. (mensagem de exemplo)", pick(["new", "contacted", "contacted", "lost"])],
+    );
+    await db.query("insert into public.events (listing_id, advertiser_id, type, created_at) values ($1, $2, 'contact_click', $3)", [l.id, l.advertiser_id, when]);
+    if (i === 0) {
+      await db.query(
+        "update public.leads set disputed_at = now(), dispute_reason = 'Contato de exemplo: a pessoa disse que não pediu nada.', dispute_status = 'open' where id = $1",
+        [rows[0].id],
+      );
+    }
+  }
+
+  // Par de duplicados: mesmo endereço, área parecida e a mesma foto em anunciantes diferentes
+  const { rows: pair } = await db.query<{ a: string; b: string }>(`
+    select a.id as a, b.id as b
+    from public.listings a
+    join public.listings b on b.neighborhood_id = a.neighborhood_id and b.purpose = a.purpose and b.bedrooms = a.bedrooms
+      and b.property_type = a.property_type and b.advertiser_id <> a.advertiser_id and b.id > a.id
+    where a.is_sample and b.is_sample and a.status = 'active' and b.status = 'active'
+    order by a.id limit 1`);
+  if (pair[0]) {
+    const { a, b } = pair[0];
+    const address = "rua exemplo do duplicado 123 05400000";
+    await db.query("update public.listing_private set address_normalized = $2 where listing_id in ($1, $3)", [a, address, b]);
+    await db.query("update public.listings set area_m2 = (select area_m2 from public.listings where id = $1) + 2 where id = $2", [a, b]);
+    const hash = "c3a5e1f0b29d4876";
+    await db.query("update public.listing_media set dhash = $2 where listing_id = $1 and kind = 'photo' and position = 0", [a, hash]);
+    await db.query("update public.listing_media set dhash = $2, storage_path = (select storage_path from public.listing_media where listing_id = $3 and kind = 'photo' and position = 0) where listing_id = $1 and kind = 'photo' and position = 0", [b, "c3a5e1f0b29d4877", a]);
+    await db.query("select public.detect_duplicates($1)", [b]);
+  }
+
+  // Uma denúncia aberta, feita pelo comprador de exemplo
+  await db.query(`
+    insert into public.reports (listing_id, reporter_profile_id, reason, details)
+    select l.id, (select id from auth.users where email = 'comprador@${SAMPLE_DOMAIN}'), 'sold', 'Denúncia de exemplo: liguei e disseram que já foi vendido.'
+    from public.listings l where l.is_sample and l.status = 'active' and l.purpose = 'sale' order by md5(l.id::text || 'r') limit 1`);
 }
 
 main().catch(async (e) => {

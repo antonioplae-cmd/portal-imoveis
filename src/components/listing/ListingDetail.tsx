@@ -11,6 +11,7 @@ import { Gallery } from "./Gallery";
 import { AdvertiserBadge, BandBadge, SampleBadge } from "./Badges";
 import { ListingMapLazy, ShareButton, ViewTracker } from "./ClientBits";
 import { LeadContact } from "./LeadContact";
+import { ReportListing } from "./ReportListing";
 import { FavoriteButton } from "./FavoriteButton";
 import { ListingCard } from "./ListingCard";
 import { PriceBadgeExplainer } from "./PriceBadge";
@@ -117,7 +118,7 @@ export function ListingDetail({ listing: l, sameAdvertiser, favorite, favorites,
           {video && (
             <section className="mt-8" aria-labelledby="video">
               <h2 id="video" className="text-lg font-semibold">Vídeo</h2>
-              <video controls preload="metadata" poster={mediaUrl(video.poster_path) ?? undefined} className="mt-3 aspect-video w-full rounded-xl bg-black">
+              <video controls preload="metadata" poster={mediaUrl(video.poster_path) ?? undefined} className="mt-3 max-h-[75vh] w-full rounded-xl bg-black object-contain">
                 <source src={mediaUrl(video.storage_path)!} />
               </video>
             </section>
@@ -188,7 +189,7 @@ export function ListingDetail({ listing: l, sameAdvertiser, favorite, favorites,
                   <IconShield size={14} className="mt-0.5 shrink-0" /> CRECI conferido pela nossa moderação.
                 </p>
               )}
-              <div className="mt-4">
+              <div id="contato" className="mt-4 scroll-mt-24">
                 {brokerContact && (
                   <div className="mb-3">
                     <BrokerContactCard brokerId={l.advertiser_id} listingId={l.id} teaser={brokerContact} />
@@ -221,6 +222,7 @@ export function ListingDetail({ listing: l, sameAdvertiser, favorite, favorites,
           <p className="mt-3 px-1 text-xs text-muted">
             Anúncio publicado {relativeDays(l.published_at)}. Código {l.id.slice(0, 8).toUpperCase()}.
           </p>
+          <ReportListing listingId={l.id} />
         </aside>
       </div>
 
