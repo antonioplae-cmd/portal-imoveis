@@ -34,7 +34,7 @@ export function Gallery({ photos, badges }: { photos: GalleryPhoto[]; badges?: R
       }}
     >
       <div className="relative aspect-[3/2] overflow-hidden rounded-xl bg-surface">
-        <Image src={photos[index].src} alt={photos[index].alt} fill priority sizes="(min-width: 1024px) 66vw, 100vw" className="object-cover" />
+        <Image src={photos[index].src} alt={photos[index].alt} fill preload={index === 0} loading="eager" fetchPriority="high" sizes="(min-width: 1024px) 66vw, 100vw" className="object-cover" />
         {badges && <div className="absolute left-3 top-3 flex gap-1">{badges}</div>}
         {count > 1 && (
           <>

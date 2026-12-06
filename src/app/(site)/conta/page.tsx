@@ -51,6 +51,8 @@ export default async function AccountPage({ searchParams }: PageProps<"/conta">)
         <Link href="/favoritos" className="font-semibold text-brand-700 underline">Ver meus favoritos</Link>
         <Link href="/conta/alertas" className="font-semibold text-brand-700 underline">Buscas salvas</Link>
         <Link href="/conta/visitas" className="font-semibold text-brand-700 underline">Minhas visitas</Link>
+        <Link href="/conta/senha" className="font-semibold text-brand-700 underline">Trocar senha</Link>
+        <Link href="/conta/privacidade" className="font-semibold text-brand-700 underline">Privacidade e dados</Link>
       </div>
     </div>
   );

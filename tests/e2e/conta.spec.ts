@@ -11,7 +11,7 @@ test("cadastro de comprador, favorito e lista de favoritos", async ({ page }) =>
   await page.getByLabel("Nome completo").fill("Pessoa de Teste");
   await page.getByLabel("E-mail").fill(email);
   await page.getByLabel("Senha").fill("senha-segura-123");
-  await page.getByText("Li e aceito").click();
+  await page.getByRole("checkbox", { name: /Li e aceito/ }).check();
   await page.getByRole("button", { name: "Criar conta" }).click();
   await expect(page).toHaveURL(/\/conta/);
   await expect(page.getByText("Comprador")).toBeVisible();

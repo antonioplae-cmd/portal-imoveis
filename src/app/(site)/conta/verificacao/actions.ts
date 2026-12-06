@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/data/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { verifyStoredFiles } from "@/lib/server/upload-check";
+import { DOCUMENT_KINDS, IMAGE_KINDS } from "@/lib/domain/file-type";
 import { isValidCpf, normalizeCpf } from "@/lib/domain/cpf";
 import { isAdultBirthDate, isFullName, VISIT_RULES } from "@/lib/domain/visits";
 import { BACKGROUND_CONSENT, VISITOR_IDENTITY_CONSENT } from "@/lib/domain/consents";
@@ -50,6 +52,11 @@ export async function submitIdentity(_: VerifyState, formData: FormData): Promis
   if (!(await verificationDocExists(documentPath)) || !(await verificationDocExists(selfiePath))) {
     return { error: "Não encontramos os arquivos enviados. Envie de novo.", fields };
   }
+  const [docOk, selfieOk] = await Promise.all([
+    verifyStoredFiles("verification-docs", [documentPath], DOCUMENT_KINDS),
+    verifyStoredFiles("verification-docs", [selfiePath], IMAGE_KINDS),
+  ]);
+  if (!docOk || !selfieOk) return { error: "Algum arquivo não é uma imagem ou PDF válido. Envie de novo.", fields };
   if (formData.get("consent") !== "on") return { error: "Confirme a autorização para continuar.", fields };
 
   const { data: current } = await db.from("visitor_verifications").select("status, blocked_at").eq("profile_id", user.id).maybeSingle();

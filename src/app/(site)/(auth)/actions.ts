@@ -5,6 +5,11 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { SITE } from "@/config/site";
+import { AUTH_RULES } from "@/config/rules";
+import { LEGAL } from "@/config/legal";
+import { rateLimitCount, withinRateLimit } from "@/lib/server/rate-limit";
+import { requestIpHash } from "@/lib/server/request";
+import { hmac } from "@/lib/server/hash";
 
 /**
  * Na versão de teste a conta é confirmada na hora, sem e-mail: o envio padrão do Supabase
@@ -34,6 +39,11 @@ export async function signIn(_: FormState, formData: FormData): Promise<FormStat
   const parsed = signInSchema.safeParse({ email: formData.get("email"), password: formData.get("password") });
   if (!parsed.success) return { error: parsed.error.issues[0].message, fields: { email: String(formData.get("email") ?? "") } };
 
+  const emailKey = `login-fail:${hmac(parsed.data.email, "email").slice(0, 32)}`;
+  const tooMany = { error: "Muitas tentativas em pouco tempo. Espere alguns minutos ou use \"Esqueci minha senha\".", fields: { email: parsed.data.email } };
+  if (!(await withinRateLimit(`login:ip:${await requestIpHash()}`, 600, AUTH_RULES.maxLoginsPerIp))) return tooMany;
+  if ((await rateLimitCount(emailKey, 900)) >= AUTH_RULES.maxFailuresPerEmail) return tooMany;
+
   const supabase = await createClient();
   let { error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error?.code === "email_not_confirmed") {
@@ -53,7 +63,8 @@ export async function signIn(_: FormState, formData: FormData): Promise<FormStat
     return { error: "Esta conta está suspensa. Fale com a equipe pelo e-mail de contato do site.", fields: { email: parsed.data.email } };
   }
   if (error) {
-    if (error.code !== "invalid_credentials") console.error("[entrar]", error.code, error.message);
+    if (error.code === "invalid_credentials") await withinRateLimit(emailKey, 900, AUTH_RULES.maxFailuresPerEmail);
+    else console.error("[entrar]", error.code, error.message);
     return { error: "E-mail ou senha incorretos.", fields: { email: parsed.data.email } };
   }
 
@@ -81,6 +92,9 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
   const fields = { fullName: String(raw.fullName ?? ""), email: String(raw.email ?? ""), perfil: String(raw.perfil ?? "comprador") };
   const parsed = signUpSchema.safeParse(raw);
   if (!parsed.success) return { error: parsed.error.issues[0].message, fields };
+  if (!(await withinRateLimit(`signup:ip:${await requestIpHash()}`, 3600, AUTH_RULES.maxSignupsPerIp))) {
+    return { error: "Muitos cadastros feitos desta conexão. Tente de novo mais tarde.", fields };
+  }
 
   const supabase = await createClient();
   const metadata = { full_name: parsed.data.fullName, role: ROLES[parsed.data.perfil] };
@@ -135,14 +149,56 @@ export async function signUp(_: FormState, formData: FormData): Promise<FormStat
   redirect(next);
 }
 
-/** Registra o aceite dos termos (LGPD). O texto completo será versionado na Fase 6. */
+/** Registra o aceite dos termos (LGPD), com a versão do texto (src/config/legal.ts) */
 async function recordTermsConsent(profileId: string) {
   await createAdminClient().from("consents").insert({
     profile_id: profileId,
     purpose: "terms_and_privacy",
-    text_version: "rascunho-2026-12",
+    text_version: LEGAL.version,
     text_snapshot: "Li e aceito os Termos de uso e a Política de privacidade.",
   });
+}
+
+// ---------------------------------------------------------------------
+// Esqueci minha senha: o Supabase manda um link que passa por /auth/confirmar
+// e abre /conta/senha já com a sessão. A resposta é sempre a mesma, exista a conta ou não.
+// ---------------------------------------------------------------------
+export async function requestPasswordReset(_: FormState, formData: FormData): Promise<FormState> {
+  const parsed = z.string().trim().toLowerCase().email("Informe um e-mail válido").safeParse(formData.get("email"));
+  if (!parsed.success) return { error: parsed.error.issues[0].message, fields: { email: String(formData.get("email") ?? "") } };
+  const email = parsed.data;
+  const done = { message: "Se houver uma conta com este e-mail, enviamos um link para criar uma senha nova. Ele vale por 1 hora." };
+  const okIp = await withinRateLimit(`reset:ip:${await requestIpHash()}`, 3600, AUTH_RULES.maxResetsPerIp);
+  const okEmail = await withinRateLimit(`reset:${hmac(email, "email").slice(0, 32)}`, 3600, AUTH_RULES.maxResetsPerEmail);
+  if (!okIp) return { error: "Muitos pedidos desta conexão. Tente de novo mais tarde.", fields: { email } };
+  if (!okEmail) return done;
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${SITE.url}/auth/confirmar?next=/conta/senha` });
+  if (error && error.code !== "user_not_found") console.error("[nova senha]", error.code, error.message);
+  return done;
+}
+
+const newPasswordSchema = z
+  .object({
+    password: z.string().min(AUTH_RULES.minPasswordLength, `A senha precisa ter pelo menos ${AUTH_RULES.minPasswordLength} caracteres`).max(72),
+    confirm: z.string(),
+  })
+  .refine((d) => d.password === d.confirm, { message: "As duas senhas não são iguais" });
+
+export async function updatePassword(_: FormState, formData: FormData): Promise<FormState> {
+  const parsed = newPasswordSchema.safeParse({ password: formData.get("password"), confirm: formData.get("confirm") });
+  if (!parsed.success) return { error: parsed.error.issues[0].message };
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getUser();
+  if (!data.user) return { error: "O link expirou. Peça um novo em \"Esqueci minha senha\"." };
+  const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
+  if (error) {
+    if (error.code === "same_password") return { error: "Use uma senha diferente da atual." };
+    if (error.code === "weak_password") return { error: "Senha fraca. Use letras e números, com pelo menos 8 caracteres." };
+    console.error("[nova senha]", error.code, error.message);
+    return { error: "Não foi possível trocar a senha agora. Tente de novo." };
+  }
+  return { message: "Senha alterada." };
 }
 
 export async function signOut() {

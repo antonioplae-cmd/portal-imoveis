@@ -6,6 +6,8 @@ import { z } from "zod";
 import { getCurrentUser } from "@/lib/data/auth";
 import { getAdvertiser } from "@/lib/data/advertiser";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { verifyStoredFiles } from "@/lib/server/upload-check";
+import { DOCUMENT_KINDS, IMAGE_KINDS } from "@/lib/domain/file-type";
 import { createClient } from "@/lib/supabase/server";
 import { parseBrokerContact } from "@/lib/domain/broker-contact";
 import { normalizeBrPhone } from "@/lib/domain/phone";
@@ -95,6 +97,11 @@ export async function submitBroker(_: FormState, formData: FormData): Promise<Fo
   const prefix = `${adv.user.id}/`;
   if (!d.documentPath.startsWith(prefix) || !d.selfiePath.startsWith(prefix)) return { error: "Envie os arquivos de novo.", fields };
   if (!(await objectExists(d.documentPath)) || !(await objectExists(d.selfiePath))) return { error: "Não encontramos os arquivos enviados. Envie de novo.", fields };
+  const [docOk, selfieOk] = await Promise.all([
+    verifyStoredFiles("verification-docs", [d.documentPath], DOCUMENT_KINDS),
+    verifyStoredFiles("verification-docs", [d.selfiePath], IMAGE_KINDS),
+  ]);
+  if (!docOk || !selfieOk) return { error: "Algum arquivo não é uma imagem ou PDF válido. Envie de novo.", fields };
 
   const db = createAdminClient();
   const { data: dup } = await db.from("brokers").select("profile_id").eq("creci", creci).eq("creci_uf", d.uf).neq("profile_id", adv.user.id).maybeSingle();

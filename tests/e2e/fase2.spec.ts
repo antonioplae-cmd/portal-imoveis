@@ -28,7 +28,7 @@ async function signUp(page: Page, perfil: "corretor" | "proprietario", name: str
   await page.getByLabel("Nome completo").fill(name);
   await page.getByLabel("E-mail").fill(`e2e-${Date.now()}-${rand(6)}@exemplo.invalid`);
   await page.getByLabel("Senha").fill("senha-segura-123");
-  await page.getByText("Li e aceito").click();
+  await page.getByRole("checkbox", { name: /Li e aceito/ }).check();
   await page.getByRole("button", { name: "Criar conta" }).click();
   await expect(page).toHaveURL(new RegExp(`/painel/cadastro\\?tipo=${perfil}`));
 }
@@ -212,7 +212,8 @@ test("proprietário: cadastro com CPF, anúncio vai para revisão e admin aprova
   await page.getByLabel("Descrição").fill("Casa térrea com 3 quartos, quintal e garagem. Rua tranquila, perto de comércio e de pontos de ônibus.");
   await page.getByRole("button", { name: "Salvar e continuar" }).click();
   await page.getByRole("button", { name: "Enviar para revisão" }).click();
-  await expect(page.getByText("Anúncio enviado para revisão")).toBeVisible();
+  // A mensagem do botão pode ser trocada logo pelo aviso fixo da página, depois da atualização
+  await expect(page.getByText(/Anúncio enviado para revisão|Em revisão\. Avisaremos por e-mail/).first()).toBeVisible();
 
   const admin = await asAdmin(browser);
   await admin.page.goto("/admin/anuncios");

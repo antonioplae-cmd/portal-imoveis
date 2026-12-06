@@ -96,7 +96,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/busca">) 
         </div>
       )}
 
-      {result.sections.map((section) => (
+      {result.sections.map((section, si) => (
         <section key={section.band} className="mt-6" aria-labelledby={`faixa-${section.band}`}>
           <div className="mb-3 flex items-baseline gap-3">
             <h2 id={`faixa-${section.band}`} className="text-base font-semibold">{section.label}</h2>
@@ -104,7 +104,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/busca">) 
           </div>
           <div className="grid gap-5 sm:grid-cols-2">
             {section.items.map((l, i) => (
-              <ListingCard key={l.id} listing={l} favorite={favs.has(l.id)} priority={section.band !== "standard" && i < 2} showBand={section.band !== "standard"} prefs={prefsFor(l.id)} />
+              <ListingCard key={l.id} listing={l} favorite={favs.has(l.id)} priority={si === 0 && i < 2} showBand={section.band !== "standard"} prefs={prefsFor(l.id)} />
             ))}
           </div>
         </section>

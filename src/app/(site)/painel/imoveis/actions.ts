@@ -16,6 +16,8 @@ import {
 } from "@/lib/domain/listing";
 import { AI_RULES, LISTING_RULES } from "@/config/rules";
 import { withinRateLimit } from "@/lib/server/rate-limit";
+import { verifyStoredFiles } from "@/lib/server/upload-check";
+import { IMAGE_KINDS, VIDEO_KINDS } from "@/lib/domain/file-type";
 import { getListingCopyProvider } from "@/lib/ai/listing-copy";
 import { flagDuplicates } from "@/lib/server/duplicates";
 
@@ -259,6 +261,9 @@ export async function registerPhotos(id: string, items: unknown): Promise<{ ok: 
 
   const photos = l.media.filter((m) => m.kind === "photo");
   if (photos.length + parsed.data.length > LISTING_RULES.maxPhotos) return { ok: false, error: `No máximo ${LISTING_RULES.maxPhotos} fotos por anúncio.` };
+  if (!(await verifyStoredFiles("listing-media", parsed.data.map((p) => p.path), IMAGE_KINDS))) {
+    return { ok: false, error: "Algum arquivo não é uma foto válida (JPEG, PNG ou WEBP). Envie de novo." };
+  }
 
   const supabase = await createClient();
   const { data: existing } = await supabase.from("listing_media").select("sha256").eq("listing_id", id);
@@ -379,6 +384,11 @@ export async function registerVideo(id: string, input: unknown): Promise<{ ok: b
   const prefix = `${user.id}/${id}/`;
   if (!v.path.startsWith(prefix) || !v.posterPath.startsWith(prefix)) return { ok: false, error: "Arquivo inválido." };
   if (!(await getOwnListing(id))) return { ok: false, error: "Anúncio não encontrado." };
+  const [videoOk, posterOk] = await Promise.all([
+    verifyStoredFiles("listing-media", [v.path], VIDEO_KINDS),
+    verifyStoredFiles("listing-media", [v.posterPath], IMAGE_KINDS),
+  ]);
+  if (!videoOk || !posterOk) return { ok: false, error: "O arquivo não é um vídeo MP4 ou WEBM válido." };
 
   const supabase = await createClient();
   const { data: old } = await supabase.from("listing_media").delete().eq("listing_id", id).eq("kind", "video").select("storage_path, poster_path");

@@ -96,6 +96,8 @@ MVP de um portal de imóveis no modelo de assinatura: corretores, imobiliárias 
 
 ## Publicar na internet (Vercel + Supabase)
 
+Para o lançamento de verdade (domínio, e-mail, Asaas de produção, textos legais), siga [`docs/DEPLOY.md`](./docs/DEPLOY.md). O resumo abaixo coloca a versão de teste no ar.
+
 1. Crie o projeto na Vercel importando este repositório.
 2. Em **Storage**, adicione o **Supabase** na região São Paulo e conecte ao projeto. A integração preenche as variáveis do banco.
 3. Em **Settings → Environment Variables**, adicione:
@@ -190,6 +192,27 @@ Painel do banco (Supabase Studio): http://127.0.0.1:54323 · E-mails de teste: h
   - `/admin/usuarios`: busca por e-mail ou nome; suspender (bloqueia o login, tira os anúncios do ar e cancela visitas futuras) e reativar; plano cortesia de 1 a 12 meses, sem cobrança, para o tipo de conta certo.
   - `/admin/planos`: assinaturas e receita por plano, e tirar ou voltar um plano da venda (quem já assina continua). Preços e limites mudam por migração, para não alterar cobranças sem querer.
 - Os vídeos de exemplo (`scripts/sample-videos/`) foram gerados por código com `npx tsx scripts/make-sample-videos.ts`, que precisa do ffmpeg instalado. O seed só os envia ao Storage, então o deploy não precisa de ffmpeg.
+
+**Produção (Fase 6):**
+- **Segurança:**
+  - Política de conteúdo (CSP) com nonce novo a cada página e cabeçalhos de proteção (sem embutir o site em outro, HSTS, sem "X-Powered-By").
+  - Limite de tentativas no login (por conexão e por e-mail), no cadastro, no "Esqueci minha senha", nos códigos de celular e no formulário de contato.
+  - Conteúdo real dos arquivos enviados conferido pelos primeiros bytes: arquivo que não é foto, vídeo ou PDF de verdade é apagado.
+  - Funções do banco que exigem login fechadas para visitantes.
+  - Teste automático (`tests/db/seguranca.test.ts`) que falha se uma tabela nova ficar sem RLS ou se algo novo for liberado ao visitante sem querer.
+  - Em modo produção, o código de celular simulado é desligado (precisa de um provedor real: veja `docs/DEPLOY.md`).
+- **Senha:** "Esqueci minha senha" em `/entrar` manda um link por e-mail que leva a `/conta/senha`; "Trocar senha" na conta.
+- **LGPD** (`/conta/privacidade`):
+  - Baixar todos os seus dados em JSON e ver os consentimentos registrados, com a versão do texto aceito.
+  - Excluir a conta com a senha e a palavra EXCLUIR. Fotos, documentos e o resto saem; os contatos enviados ficam sem nome, telefone e mensagem; pagamentos ficam 5 anos sem dados de contato e depois são apagados pelo job diário.
+  - A equipe também exclui a pedido em `/admin/usuarios`.
+- **SEO:**
+  - Páginas de cidade e bairro (`/venda/sao-paulo`, `/aluguel/sao-paulo/pinheiros`) com números reais do banco: quantidade, preço mediano e m² mediano.
+  - Dados estruturados (schema.org) nas páginas de imóvel e de lugar.
+  - `sitemap.xml` refeito a cada hora e `robots.txt`; na versão de teste nada é indexado.
+- **Páginas:** `/para-corretores`, `/para-investidores` (com a contagem real de anúncios abaixo da média), `/termos` e `/privacidade` em rascunho para revisão de advogado (dados da empresa em `src/config/legal.ts`), página 404 e página de erro.
+- **Imagens:** só WEBP, poucos tamanhos e 31 dias de cache, para gastar menos com conversão de imagem na Vercel; os primeiros cartões carregam sem esperar a rolagem.
+- **Publicação:** passo a passo completo em [`docs/DEPLOY.md`](./docs/DEPLOY.md).
 
 ## Comandos
 

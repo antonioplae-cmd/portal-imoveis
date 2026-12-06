@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useActionState, useState } from "react";
-import { signIn, signUp, type FormState } from "@/app/(site)/(auth)/actions";
+import { requestPasswordReset, signIn, signUp, updatePassword, type FormState } from "@/app/(site)/(auth)/actions";
 
 const input =
   "mt-1 block w-full rounded-lg border border-line px-3 py-2.5 text-base outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-200";
@@ -27,6 +27,9 @@ export function SignInForm({ next }: { next?: string }) {
         Senha
         <input className={input} type="password" name="password" autoComplete="current-password" required />
       </label>
+      <p className="-mt-2 text-right text-sm">
+        <Link href="/entrar/esqueci" className="text-brand-700 underline">Esqueci minha senha</Link>
+      </p>
       <button disabled={pending} className="w-full rounded-lg bg-brand-900 px-4 py-3 font-semibold text-white hover:bg-brand-800 disabled:opacity-60">
         {pending ? "Entrando…" : "Entrar"}
       </button>
@@ -81,7 +84,10 @@ export function SignUpForm({ initialProfile }: { initialProfile: string }) {
       </label>
       <label className="flex items-start gap-2 text-sm">
         <input type="checkbox" name="terms" required className="mt-1 h-4 w-4 accent-brand-700" />
-        <span>Li e aceito os Termos de uso e a Política de privacidade.</span>
+        <span>
+          Li e aceito os <Link href="/termos" target="_blank" className="underline">Termos de uso</Link> e a{" "}
+          <Link href="/privacidade" target="_blank" className="underline">Política de privacidade</Link>.
+        </span>
       </label>
       {profile === "corretor" && (
         <p className="rounded-lg bg-surface px-3 py-2 text-sm text-muted">
@@ -99,6 +105,54 @@ export function SignUpForm({ initialProfile }: { initialProfile: string }) {
       <p className="text-center text-sm text-muted">
         Já tem conta? <Link href="/entrar" className="font-semibold text-brand-700 underline">Entrar</Link>
       </p>
+    </form>
+  );
+}
+
+export function ForgotPasswordForm() {
+  const [state, action, pending] = useActionState(requestPasswordReset, {});
+  return (
+    <form action={action} className="space-y-4">
+      <Alert state={state} />
+      <label className="block text-sm font-medium">
+        E-mail da conta
+        <input className={input} type="email" name="email" autoComplete="email" required defaultValue={state.fields?.email} />
+      </label>
+      <button disabled={pending} className="w-full rounded-lg bg-brand-900 px-4 py-3 font-semibold text-white hover:bg-brand-800 disabled:opacity-60">
+        {pending ? "Enviando…" : "Enviar link"}
+      </button>
+      <p className="text-center text-sm text-muted">
+        Lembrou? <Link href="/entrar" className="font-semibold text-brand-700 underline">Entrar</Link>
+      </p>
+    </form>
+  );
+}
+
+export function NewPasswordForm() {
+  const [state, action, pending] = useActionState(updatePassword, {});
+  if (state.message) {
+    return (
+      <div className="space-y-4">
+        <Alert state={state} />
+        <Link href="/conta" className="inline-block rounded-lg bg-brand-900 px-4 py-3 font-semibold text-white">Ir para minha conta</Link>
+      </div>
+    );
+  }
+  return (
+    <form action={action} className="space-y-4">
+      <Alert state={state} />
+      <label className="block text-sm font-medium">
+        Senha nova
+        <input className={input} type="password" name="password" autoComplete="new-password" minLength={8} required />
+        <span className="mt-1 block text-xs text-muted">Pelo menos 8 caracteres.</span>
+      </label>
+      <label className="block text-sm font-medium">
+        Repita a senha nova
+        <input className={input} type="password" name="confirm" autoComplete="new-password" minLength={8} required />
+      </label>
+      <button disabled={pending} className="w-full rounded-lg bg-brand-900 px-4 py-3 font-semibold text-white hover:bg-brand-800 disabled:opacity-60">
+        {pending ? "Salvando…" : "Salvar senha"}
+      </button>
     </form>
   );
 }

@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
+import { contentSecurityPolicy } from "@/lib/security/headers";
 
 /**
  * Renova a sessão do Supabase a cada navegação e protege as áreas logadas
@@ -9,7 +10,16 @@ import { SUPABASE_PUBLISHABLE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 const PROTECTED = ["/favoritos", "/conta", "/painel", "/investidor", "/admin"];
 
 export async function proxy(request: NextRequest) {
-  let response = NextResponse.next({ request });
+  // Nonce novo a cada requisição: o Next.js lê a CSP do cabeçalho da requisição e marca os próprios scripts
+  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+  const csp = contentSecurityPolicy(nonce);
+  const next = () => {
+    const headers = new Headers(request.headers);
+    headers.set("x-nonce", nonce);
+    headers.set("Content-Security-Policy", csp);
+    return NextResponse.next({ request: { headers } });
+  };
+  let response = next();
 
   const supabase = createServerClient(
     SUPABASE_URL,
@@ -21,7 +31,7 @@ export async function proxy(request: NextRequest) {
         },
         setAll(cookiesToSet) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-          response = NextResponse.next({ request });
+          response = next();
           cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
         },
       },
@@ -39,6 +49,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  response.headers.set("Content-Security-Policy", csp);
   return response;
 }
 

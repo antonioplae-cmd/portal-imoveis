@@ -16,6 +16,7 @@ type Props = {
   favorite?: boolean;
   /** Na vitrine do corretor, os links continuam dentro da vitrine */
   vitrineSlug?: string;
+  /** Primeiros cartões da tela: carrega sem esperar a rolagem (LCP) */
   priority?: boolean;
   showBand?: boolean;
   layout?: "grid" | "row";
@@ -45,7 +46,8 @@ export function ListingCard({ listing: l, favorite = false, vitrineSlug, priorit
             fill
             sizes={isRow ? "(min-width: 640px) 320px, 100vw" : "(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"}
             className="object-cover"
-            priority={priority}
+            loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : "auto"}
           />
         ) : (
           <div className="grid h-full place-items-center text-sm text-muted">Sem fotos</div>

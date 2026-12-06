@@ -8,6 +8,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { emailOf } from "@/lib/server/users";
 import { sendEmail } from "@/lib/email";
 import { SITE } from "@/config/site";
+import { deleteAccount } from "@/lib/server/account";
 
 type Db = ReturnType<typeof createAdminClient>;
 
@@ -168,6 +169,21 @@ export async function setUserSuspension(formData: FormData) {
   await db.from("audit_log").insert({ actor_id: admin.id, action: `user_${d.decision}`, target_table: "profiles", target_id: d.profileId, details: { reason: d.reason ?? null } });
   revalidatePath("/admin/usuarios");
   redirect(`${back}&ok=${d.decision}`);
+}
+
+/** Pedido de exclusão que chegou por e-mail (LGPD): a equipe confere a identidade e exclui. Precisa digitar o e-mail. */
+export async function adminDeleteAccount(formData: FormData) {
+  const admin = await requireAdmin();
+  const profileId = z.uuid().parse(formData.get("profileId"));
+  const back = `/admin/usuarios?q=${encodeURIComponent(String(formData.get("q") ?? ""))}`;
+  if (profileId === admin.id) redirect(`${back}&erro=proprio`);
+  const email = await emailOf(profileId);
+  if (!email || String(formData.get("confirmEmail") ?? "").trim().toLowerCase() !== email.toLowerCase()) redirect(`${back}&erro=confirmar`);
+  const result = await deleteAccount(profileId, "admin");
+  if (!result.ok) redirect(`${back}&erro=${result.code}`);
+  await createAdminClient().from("audit_log").insert({ actor_id: admin.id, action: "account_deleted", target_table: "profiles", target_id: profileId });
+  revalidatePath("/admin", "layout");
+  redirect(`${back}&ok=excluida`);
 }
 
 const courtesySchema = z.object({

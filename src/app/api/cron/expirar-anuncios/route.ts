@@ -7,7 +7,7 @@ import { SITE } from "@/config/site";
 
 /**
  * Job diário (Vercel Cron): pausa anúncios não confirmados em 30 dias e avisa
- * por e-mail os que vencem nos próximos dias. A Vercel envia "Authorization: Bearer CRON_SECRET".
+ * por e-mail os que vencem nos próximos dias. Também apaga registros de contas excluídas há mais de 5 anos. A Vercel envia "Authorization: Bearer CRON_SECRET".
  */
 export async function GET(request: NextRequest) {
   const secret = process.env.CRON_SECRET;
@@ -51,5 +51,7 @@ export async function GET(request: NextRequest) {
     });
     reminded++;
   }
-  return NextResponse.json({ expired, reminded });
+  // LGPD: registros mínimos de contas excluídas saem depois de 5 anos
+  const { data: purged } = await db.rpc("purge_account_deletions");
+  return NextResponse.json({ expired, reminded, purged });
 }

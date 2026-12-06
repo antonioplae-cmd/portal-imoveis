@@ -8,7 +8,7 @@ const NAV = [
   { href: "/busca?finalidade=venda", label: "Comprar" },
   { href: "/busca?finalidade=aluguel", label: "Alugar" },
   { href: "/feed", label: "Vídeos" },
-  { href: "/cadastrar?perfil=corretor", label: "Para corretores" },
+  { href: "/para-corretores", label: "Para corretores" },
   { href: "/cadastrar?perfil=proprietario", label: "Anunciar meu imóvel" },
   { href: "/planos", label: "Planos" },
 ];

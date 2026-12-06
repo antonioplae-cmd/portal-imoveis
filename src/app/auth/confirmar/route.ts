@@ -16,5 +16,9 @@ export async function GET(request: NextRequest) {
   } else if (code) {
     ok = !(await supabase.auth.exchangeCodeForSession(code)).error;
   }
-  return NextResponse.redirect(new URL(ok ? "/conta?bemvindo=1" : "/entrar?erro=link", request.url));
+  // Destino interno pedido no link (ex.: /conta/senha na recuperação de senha)
+  const next = searchParams.get("next");
+  const safe = next && next.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : null;
+  const target = ok ? (safe ?? (type === "recovery" ? "/conta/senha" : "/conta?bemvindo=1")) : "/entrar?erro=link";
+  return NextResponse.redirect(new URL(target, request.url));
 }

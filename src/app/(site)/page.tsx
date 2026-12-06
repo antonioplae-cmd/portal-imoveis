@@ -9,7 +9,7 @@ import { BlocksIllustration } from "@/components/brand/BlocksIllustration";
 import { IconCheck, IconPhone, IconShare, IconShield } from "@/components/ui/icons";
 
 export default async function HomePage({ searchParams }: PageProps<"/">) {
-  const { cidade } = await searchParams;
+  const { cidade, conta } = await searchParams;
   const cities = await getCities();
   const city = cities.find((c) => c.slug === cidade) ?? cities.find((c) => c.slug === SITE.defaultCitySlug) ?? cities[0];
 
@@ -24,6 +24,11 @@ export default async function HomePage({ searchParams }: PageProps<"/">) {
 
   return (
     <>
+      {conta === "excluida" && (
+        <p role="status" className="bg-brand-50 px-4 py-3 text-center text-sm text-brand-900">
+          Sua conta e seus dados pessoais foram excluídos. Enviamos a confirmação por e-mail.
+        </p>
+      )}
       <section className="border-b border-line">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-4 pb-14 pt-10 sm:pt-16 lg:grid-cols-[1.15fr_1fr] lg:gap-14">
           <div>

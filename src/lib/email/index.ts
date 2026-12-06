@@ -1,7 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 
-export type EmailMessage = { to: string; subject: string; text: string; template: string; profileId?: string | null; payload?: Record<string, unknown> };
+export type EmailMessage = { to: string; subject: string; text: string; template: string; profileId?: string | null; payload?: Record<string, unknown>; /** false: não guarda no histórico (ex.: aviso de conta excluída) */ log?: boolean };
 
 export interface EmailProvider {
   readonly id: string;
@@ -43,6 +43,7 @@ export async function sendEmail(m: EmailMessage): Promise<void> {
     error = (e as Error).message;
     console.error(`[e-mail] falha: ${error}`);
   }
+  if (m.log === false) return;
   await createAdminClient().from("notifications_log").insert({
     profile_id: m.profileId ?? null,
     channel: "email",

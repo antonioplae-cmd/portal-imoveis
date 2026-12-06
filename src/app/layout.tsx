@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Newsreader, Schibsted_Grotesk } from "next/font/google";
+import { connection } from "next/server";
 import { SITE } from "@/config/site";
 import "./globals.css";
 
@@ -20,7 +21,9 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  // Toda página é gerada na requisição: é o que permite o nonce da CSP (veja src/proxy.ts)
+  await connection();
   return (
     <html lang="pt-BR" className={`${serif.variable} ${body.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">

@@ -51,6 +51,23 @@ export const OTP_RULES = {
   rememberDays: 30,
 } as const;
 
+/**
+ * Login, cadastro e recuperação de senha. O Supabase também limita por IP, mas as chamadas saem
+ * do servidor (o IP é o da Vercel), então o limite por pessoa é feito aqui. Ajustável por ambiente.
+ */
+export const AUTH_RULES = {
+  /** Tentativas de login por IP a cada 10 minutos */
+  maxLoginsPerIp: Number(process.env.AUTH_MAX_LOGINS_PER_IP ?? 30),
+  /** Senhas erradas por e-mail a cada 15 minutos antes de bloquear */
+  maxFailuresPerEmail: 8,
+  /** Contas novas por IP por hora */
+  maxSignupsPerIp: Number(process.env.AUTH_MAX_SIGNUPS_PER_IP ?? 10),
+  /** Pedidos de nova senha: por e-mail e por IP, por hora */
+  maxResetsPerEmail: 3,
+  maxResetsPerIp: 10,
+  minPasswordLength: 8,
+} as const;
+
 /** Contato público do corretor (botão "Ver telefone") */
 export const BROKER_CONTACT_RULES = {
   /** Aberturas por IP por hora: acima disso parece coleta automática de telefones */

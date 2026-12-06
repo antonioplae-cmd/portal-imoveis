@@ -39,3 +39,9 @@ export function mediaUrl(path: string | null | undefined, bucket = "listing-medi
   const base = process.env.NEXT_PUBLIC_SUPABASE_URL;
   return `${base}/storage/v1/object/public/${bucket}/${path.split("/").map(encodeURIComponent).join("/")}`;
 }
+
+/** Páginas de cidade e bairro: /venda/sao-paulo, /aluguel/sao-paulo/pinheiros */
+export const PURPOSE_SEGMENT = { sale: "venda", rent: "aluguel" } as const;
+export function locationUrl(purpose: "sale" | "rent", citySlug: string, neighborhoodSlug?: string | null): string {
+  return `/${PURPOSE_SEGMENT[purpose]}/${citySlug}${neighborhoodSlug ? `/${neighborhoodSlug}` : ""}`;
+}

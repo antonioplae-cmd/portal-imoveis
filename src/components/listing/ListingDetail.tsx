@@ -4,7 +4,7 @@ import type { ListingDetail as Detail } from "@/lib/data/listings";
 import type { ListingCard as Card } from "@/lib/domain/types";
 import { PROPERTY_TYPE_LABEL, PURPOSE_LABEL } from "@/lib/domain/types";
 import { formatArea, formatBRL, plural, relativeDays } from "@/lib/format";
-import { listingUrl, mediaUrl, vitrineListingUrl, vitrineUrl } from "@/lib/urls";
+import { listingUrl, locationUrl, mediaUrl, vitrineListingUrl, vitrineUrl } from "@/lib/urls";
 import { IconArea, IconBath, IconBed, IconCalendar, IconCar, IconCheck, IconPin, IconShield } from "@/components/ui/icons";
 import { RatingSummary } from "@/components/reviews/RatingSummary";
 import { Gallery } from "./Gallery";
@@ -74,7 +74,15 @@ export function ListingDetail({ listing: l, sameAdvertiser, favorite, favorites,
               </p>
               <h1 className="mt-1 text-2xl font-semibold leading-snug">{l.title}</h1>
               <p className="mt-1 flex items-center gap-1 text-muted">
-                <IconPin size={16} /> {l.neighborhood_name}, {l.city_name} - {l.city_uf}
+                <IconPin size={16} />
+                {context === "portal" ? (
+                  <>
+                    <Link href={locationUrl(l.purpose, l.city_slug, l.neighborhood_slug)} className="hover:underline">{l.neighborhood_name}</Link>,{" "}
+                    <Link href={locationUrl(l.purpose, l.city_slug)} className="hover:underline">{l.city_name}</Link> - {l.city_uf}
+                  </>
+                ) : (
+                  <>{l.neighborhood_name}, {l.city_name} - {l.city_uf}</>
+                )}
               </p>
               <p className="mt-2 text-2xl font-bold lg:hidden">
                 {formatBRL(l.price_cents)}

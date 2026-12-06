@@ -3,7 +3,8 @@ import { ROLE_LABEL, type CurrentUser } from "@/lib/data/auth";
 import { formatPhone } from "@/lib/domain/phone";
 import { plural } from "@/lib/format";
 import { inputClass } from "@/components/forms/ui";
-import { grantCourtesyPlan, setUserSuspension } from "../moderation-actions";
+import { adminDeleteAccount, grantCourtesyPlan, setUserSuspension } from "../moderation-actions";
+import { ACCOUNT_ERRORS } from "@/lib/server/account";
 
 export const dynamic = "force-dynamic";
 
@@ -12,9 +13,11 @@ const ERRORS: Record<string, string> = {
   admin: "Contas de administrador não são suspensas por aqui.",
   motivo: "Escreva o motivo da suspensão (pelo menos 5 letras).",
   plano: "Plano não encontrado ou não serve para este tipo de conta.",
+  confirmar: "Para excluir, digite o e-mail da conta exatamente.",
+  ...ACCOUNT_ERRORS,
   assinatura: "Esta pessoa já tem uma assinatura em vigor para esse tipo de plano.",
 };
-const OK: Record<string, string> = { suspend: "Conta suspensa. Os anúncios saíram do ar.", restore: "Conta reativada. Os anúncios continuam pausados até o anunciante publicar de novo.", cortesia: "Plano cortesia ativado." };
+const OK: Record<string, string> = { suspend: "Conta suspensa. Os anúncios saíram do ar.", restore: "Conta reativada. Os anúncios continuam pausados até o anunciante publicar de novo.", cortesia: "Plano cortesia ativado.", excluida: "Conta excluída. A pessoa recebeu a confirmação por e-mail." };
 
 /** Público dos planos que cada tipo de conta pode assinar (comprador não assina) */
 const PLAN_AUDIENCE: Partial<Record<CurrentUser["role"], string>> = { broker: "broker", agency_admin: "broker", owner: "owner", investor: "investor" };
@@ -115,6 +118,20 @@ export default async function UsersAdmin({ searchParams }: PageProps<"/admin/usu
                   <button className="rounded-lg border border-line px-3 py-1.5 font-semibold hover:bg-surface">Ativar</button>
                 </form>}
               </div>
+            )}
+            {p.role !== "admin" && (
+              <details className="mt-3 text-sm">
+                <summary className="cursor-pointer text-red-800 underline">Excluir conta (pedido de exclusão de dados)</summary>
+                <form action={adminDeleteAccount} className="mt-2 flex flex-wrap items-end gap-2">
+                  <input type="hidden" name="profileId" value={p.id} />
+                  <input type="hidden" name="q" value={q} />
+                  <label className="font-medium">
+                    Digite o e-mail da conta para confirmar
+                    <input name="confirmEmail" type="email" required autoComplete="off" className={`${inputClass} py-1.5`} />
+                  </label>
+                  <button className="rounded-lg bg-red-800 px-3 py-1.5 font-semibold text-white">Excluir definitivamente</button>
+                </form>
+              </details>
             )}
           </li>
         ))}

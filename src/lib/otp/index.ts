@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { hmac, randomCode, safeEqual } from "@/lib/server/hash";
 import { withinRateLimit } from "@/lib/server/rate-limit";
 import { OTP_RULES } from "@/config/rules";
+import { SITE } from "@/config/site";
 
 export type OtpPurpose = "lead" | "profile";
 
@@ -18,6 +19,9 @@ class MockOtpProvider implements OtpProvider {
   readonly id = "mock";
   readonly exposesCode = true;
   async send(phone: string, code: string) {
+    // Em produção o código simulado apareceria na tela e o "celular confirmado" deixaria de valer:
+    // sem um provedor real configurado, o envio falha (e o erro aparece nos registros).
+    if (!SITE.isPreview) throw new Error("OTP_PROVIDER não configurado: o código simulado não funciona em produção");
     console.info(`[código de verificação simulado] ${phone}: ${code}`);
   }
 }
