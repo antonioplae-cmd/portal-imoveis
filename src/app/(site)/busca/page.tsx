@@ -6,7 +6,8 @@ import { parseSearchParams, toSearchParams } from "@/lib/search/params";
 import { ListingCard } from "@/components/listing/ListingCard";
 import { SearchFilters } from "@/components/search/SearchFilters";
 import { SearchView } from "@/components/search/SearchView";
-import { IconInfo } from "@/components/ui/icons";
+import { IconBell, IconInfo } from "@/components/ui/icons";
+import { saveSearch } from "@/app/(site)/conta/alertas/actions";
 import type { MapItem } from "@/components/map/SearchMap";
 import { listingUrl } from "@/lib/urls";
 import { PROPERTY_TYPE_LABEL } from "@/lib/domain/types";
@@ -64,9 +65,17 @@ export default async function SearchPage({ searchParams }: PageProps<"/busca">) 
         <h1 className="text-xl font-semibold">
           {result.total.toLocaleString("pt-BR")} {result.total === 1 ? "imóvel" : "imóveis"} {purposeLabel} em {city.name}
         </h1>
-        <Link href="/como-ordenamos" className="flex items-center gap-1 text-sm text-muted underline">
-          <IconInfo size={16} /> Como ordenamos
-        </Link>
+        <div className="flex items-center gap-4">
+          <form action={saveSearch}>
+            <input type="hidden" name="query" value={toSearchParams({ ...filters, page: 1 }).toString()} />
+            <button className="flex items-center gap-1 text-sm font-medium text-brand-700 underline underline-offset-4">
+              <IconBell size={16} /> Salvar busca
+            </button>
+          </form>
+          <Link href="/como-ordenamos" className="flex items-center gap-1 text-sm text-muted underline">
+            <IconInfo size={16} /> Como ordenamos
+          </Link>
+        </div>
       </div>
 
       {filters.request && (

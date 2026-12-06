@@ -38,7 +38,7 @@ MVP de um portal de imóveis no modelo de assinatura: corretores, imobiliárias 
 - **Limite no rebaixamento:** ao vencer, os anúncios mais antigos acima do limite são pausados; o anunciante escolhe quais manter em `/painel/assinatura/limite`. Com um plano maior, eles voltam sozinhos.
 - **Programa Fundador:** ao aprovar o CRECI, os 100 primeiros recebem o Destaque por 3 meses (trava no banco). Aviso por e-mail 7 dias antes do fim; depois, Grátis.
 - **Imobiliária:** o plano cria a imobiliária; `/painel/equipe` convida corretores por e-mail (até 10 vagas), remove e liga o rodízio de contatos.
-- **Proprietário** assina o plano de R$ 39 logo após o cadastro, com o mesmo CPF. **Investidor** já pode assinar em `/investidor/assinatura` (os alertas chegam na Fase 4).
+- **Proprietário** assina o plano de R$ 39 logo após o cadastro, com o mesmo CPF. **Investidor** assina em `/investidor/assinatura`.
 - Job diário `/api/cron/assinaturas`: ativa trocas agendadas, encerra assinaturas vencidas e envia o aviso do Fundador.
 
 **Busca com IA:**
@@ -52,6 +52,19 @@ MVP de um portal de imóveis no modelo de assinatura: corretores, imobiliárias 
   - O que um anúncio não permite conferir aparece como aviso.
 - As faixas pagas continuam identificadas e o plano do anunciante continua fora da relevância.
 
+**Fase 4, investidor e alertas:**
+- **Selo de preço** nos cartões e na página do imóvel: "Abaixo da média", "Na média" ou "Acima da média".
+  - Compara o preço por m² com a mediana dos imóveis ativos parecidos (mesmo bairro, tipo, finalidade e faixa de quartos), **sem contar o próprio anúncio**.
+  - Abaixo de 0,85 da mediana = abaixo; acima de 1,15 = acima. Com menos de 5 comparáveis, não há selo e a página explica o motivo. Limites em `RULES.priceBadge`.
+  - O banco recalcula o grupo sozinho quando um preço muda ou um anúncio sai do ar (tabela `listing_price_evals`), e o job diário refaz tudo. A explicação pública está em `/como-ordenamos#selo-de-preco`.
+- **Área do investidor** (`/investidor`), só com plano Radar, Investidor ou Profissional (a trava está no banco):
+  - **Oportunidades:** imóveis abaixo da média por cidade, finalidade, tipo e desconto mínimo, do maior desconto para o menor. O Profissional exporta CSV.
+  - **Análise do imóvel:** mediana, faixa p25 a p75, faixa de preço estimada, tabela de comparáveis e um texto explicativo da IA (Investidor e Profissional; até 20 por dia, guardado por 24 horas). Sem `ANTHROPIC_API_KEY`, o texto é montado a partir dos números. O Profissional imprime o relatório ou salva em PDF.
+  - **Alertas por e-mail:** cidade, finalidade, tipos, faixa de preço e desconto mínimo. Radar: 1 cidade e envio diário; Investidor: 5 cidades e envio imediato; Profissional: sem limite.
+- **Buscas salvas** (comprador): botão "Salvar busca" na busca, até 10 por pessoa, gerenciadas em `/conta/alertas`. Imóveis novos chegam num e-mail diário.
+- Cada imóvel é avisado uma vez por alerta (tabela `alert_deliveries`). Só entram imóveis publicados depois que o alerta foi criado.
+- Job `/api/cron/alertas`: diário pela Vercel (recalcula os selos e envia alertas diários e buscas salvas) e, com `?frequencia=imediata`, a cada 5 minutos pelo Supabase (veja abaixo).
+
 ## Publicar na internet (Vercel + Supabase)
 
 1. Crie o projeto na Vercel importando este repositório.
@@ -60,7 +73,7 @@ MVP de um portal de imóveis no modelo de assinatura: corretores, imobiliárias 
    - `SEED_SAMPLE_DATA=1`, para criar os dados de exemplo no primeiro deploy;
    - `CRON_SECRET`, um texto aleatório longo;
    - `ADMIN_EMAILS`, os e-mails que recebem os avisos de CRECI para verificar;
-   - opcionalmente `ANTHROPIC_API_KEY`, para a sugestão de texto com IA.
+   - opcionalmente `ANTHROPIC_API_KEY`, para a busca, a sugestão de texto e a análise de preço com IA.
 4. Clique em **Deploy**. O build roda `scripts/db-deploy.ts`, que aplica as migrações pendentes e, se pedido, cria os dados de exemplo.
 5. No Supabase, em **Authentication → URL Configuration**, coloque o endereço da Vercel como Site URL.
 
@@ -76,6 +89,31 @@ A faixa "Versão de teste" e o bloqueio do Google ficam ligados até `NEXT_PUBLI
 4. Teste assinando um plano e pagando na página do Asaas com os dados de teste do sandbox.
 
 Para produção, troque a chave e a URL (`https://api.asaas.com/v3`) e defina `NEXT_PUBLIC_SITE_MODE=production` (isso também desliga o pagamento simulado).
+
+### Alertas imediatos (a cada 5 minutos)
+
+A Vercel só agenda jobs diários no plano gratuito, então o aviso imediato dos planos Investidor e Profissional é chamado pelo próprio Supabase. Sem isso, esses alertas saem no job diário.
+
+1. No Supabase, em **Database → Extensions**, ligue `pg_cron` e `pg_net`.
+2. No **SQL Editor**, rode o bloco abaixo trocando o endereço do site e colocando o mesmo valor do `CRON_SECRET` da Vercel. O segredo fica guardado no Vault do Supabase, não no código:
+
+```sql
+select vault.create_secret('https://SEU-SITE.vercel.app', 'quadra_site_url');
+select vault.create_secret('COLE-AQUI-O-CRON_SECRET', 'quadra_cron_secret');
+
+select cron.schedule('quadra-alertas-imediatos', '*/5 * * * *', $$
+  select net.http_get(
+    url := (select decrypted_secret from vault.decrypted_secrets where name = 'quadra_site_url')
+           || '/api/cron/alertas?frequencia=imediata',
+    headers := jsonb_build_object(
+      'Authorization',
+      'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'quadra_cron_secret')
+    )
+  );
+$$);
+```
+
+Para conferir: `select * from cron.job_run_details order by start_time desc limit 5;`. Para desligar: `select cron.unschedule('quadra-alertas-imediatos');`.
 
 ## Rodar no seu computador
 
@@ -105,7 +143,7 @@ DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres
 | `ana@exemplo.invalid` | Corretora (plano Topo) |
 | `karina@exemplo.invalid` | Imobiliária |
 | `paulo@exemplo.invalid` | Proprietário |
-| `investidor@exemplo.invalid` | Investidor |
+| `investidor@exemplo.invalid` | Investidor (plano Investidor, com um alerta em São Paulo) |
 | `admin@exemplo.invalid` | Administrador |
 
 Painel do banco (Supabase Studio): http://127.0.0.1:54323 · E-mails de teste: http://127.0.0.1:54324

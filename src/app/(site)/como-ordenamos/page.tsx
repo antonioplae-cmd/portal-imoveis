@@ -46,6 +46,22 @@ export default function HowWeRankPage() {
         O anunciante precisa confirmar a cada {RULES.confirmationDays} dias que o imóvel continua disponível. Sem confirmação, o anúncio
         é pausado automaticamente e sai da busca.
       </p>
+
+      <h2 id="selo-de-preco" className="mt-10 scroll-mt-24 text-xl font-semibold">5. Selo de preço</h2>
+      <p className="mt-2">
+        Comparamos o preço por m² de cada imóvel com a mediana dos imóveis parecidos que estão no ar no mesmo bairro: mesma finalidade
+        (venda ou aluguel), mesmo tipo e mesma faixa de quartos (até 1, 2, 3, 4 ou mais), sem contar o próprio imóvel.
+      </p>
+      <ul className="mt-2 list-disc space-y-1 pl-5">
+        <li>Abaixo de {Math.round(RULES.priceBadge.belowRatio * 100)}% da mediana: &quot;abaixo da média&quot;.</li>
+        <li>Entre {Math.round(RULES.priceBadge.belowRatio * 100)}% e {Math.round(RULES.priceBadge.aboveRatio * 100)}%: &quot;na média&quot;.</li>
+        <li>Acima de {Math.round(RULES.priceBadge.aboveRatio * 100)}%: &quot;acima da média&quot;.</li>
+      </ul>
+      <p className="mt-2">
+        Com menos de {RULES.priceBadge.minComparables} imóveis parecidos, não mostramos selo. A página do imóvel sempre diz quantos
+        imóveis entraram na conta e qual é a mediana. O selo usa só os anúncios do site: não é avaliação do imóvel nem recomendação
+        de compra ou investimento. O plano do anunciante não muda o selo.
+      </p>
     </article>
   );
 }

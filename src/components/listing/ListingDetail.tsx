@@ -12,6 +12,7 @@ import { ListingMapLazy, ShareButton, ViewTracker } from "./ClientBits";
 import { LeadContact } from "./LeadContact";
 import { FavoriteButton } from "./FavoriteButton";
 import { ListingCard } from "./ListingCard";
+import { PriceBadgeExplainer } from "./PriceBadge";
 
 type Props = {
   listing: Detail;
@@ -148,6 +149,7 @@ export function ListingDetail({ listing: l, sameAdvertiser, favorite, favorites,
                 <dd>{formatBRL(Math.round(l.price_per_m2 * 100))}</dd>
               </div>
             </dl>
+            <PriceBadgeExplainer listing={l} />
             <p className="mt-3 text-xs text-muted">
               Disponibilidade confirmada pelo anunciante {relativeDays(l.confirmed_at)}.
             </p>

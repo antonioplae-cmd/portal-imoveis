@@ -1,3 +1,4 @@
+import type React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import type { ListingCard as Card } from "@/lib/domain/types";
@@ -7,6 +8,7 @@ import { listingUrl, mediaUrl, vitrineListingUrl } from "@/lib/urls";
 import { IconArea, IconBath, IconBed, IconCar, IconCheck } from "@/components/ui/icons";
 import { AdvertiserBadge, BandBadge, SampleBadge } from "./Badges";
 import { FavoriteButton } from "./FavoriteButton";
+import { PriceBadgeChip } from "./PriceBadge";
 
 type Props = {
   listing: Card;
@@ -18,9 +20,11 @@ type Props = {
   layout?: "grid" | "row";
   /** Busca com IA: preferências que o anúncio menciona e as que não menciona */
   prefs?: { met: string[]; missing: string[] };
+  /** Conteúdo extra no fim do cartão (fica clicável por cima do link do cartão) */
+  footer?: React.ReactNode;
 };
 
-export function ListingCard({ listing: l, favorite = false, vitrineSlug, priority = false, showBand = true, layout = "grid", prefs }: Props) {
+export function ListingCard({ listing: l, favorite = false, vitrineSlug, priority = false, showBand = true, layout = "grid", prefs, footer }: Props) {
   const href = vitrineSlug ? vitrineListingUrl(vitrineSlug, l) : listingUrl(l);
   const cover = mediaUrl(l.cover_path);
   const isRow = layout === "row";
@@ -57,6 +61,7 @@ export function ListingCard({ listing: l, favorite = false, vitrineSlug, priorit
           {formatBRL(l.price_cents)}
           {l.purpose === "rent" && <span className="text-sm font-medium text-muted">/mês</span>}
         </p>
+        <PriceBadgeChip listing={l} />
         {(l.condo_fee_cents || l.iptu_cents) && (
           <p className="-mt-1 text-xs text-muted">
             {l.condo_fee_cents ? `Condomínio ${formatBRL(l.condo_fee_cents)}` : ""}
@@ -94,6 +99,7 @@ export function ListingCard({ listing: l, favorite = false, vitrineSlug, priorit
           <AdvertiserBadge listing={l} />
           {l.advertiser_name && <span className="truncate text-xs text-muted">{l.advertiser_name}</span>}
         </div>
+        {footer && <div className="relative z-10 border-t border-line pt-3">{footer}</div>}
       </div>
     </article>
   );

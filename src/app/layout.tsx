@@ -25,7 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="pt-BR" className={`${serif.variable} ${body.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         {SITE.isPreview && (
-          <div className="bg-brand-900 px-4 py-1.5 text-center text-xs text-brand-100">
+          <div className="bg-brand-900 px-4 py-1.5 print:hidden text-center text-xs text-brand-100">
             Versão de teste, com dados de exemplo. Os imóveis e anunciantes não são reais.
           </div>
         )}

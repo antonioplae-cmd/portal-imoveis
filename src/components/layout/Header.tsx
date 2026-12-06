@@ -16,7 +16,7 @@ export async function Header() {
   const user = await getCurrentUser();
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur">
+    <header className="sticky top-0 z-40 print:hidden border-b border-line bg-paper/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4">
         <Logo />
         <nav aria-label="Principal" className="ml-8 hidden items-center gap-1 lg:flex">
@@ -42,6 +42,10 @@ export async function Header() {
                 {["broker", "owner", "agency_admin"].includes(user.role) && (
                   <Link href="/painel" className="block rounded px-3 py-2 text-sm font-semibold hover:bg-surface">Painel do anunciante</Link>
                 )}
+                {user.role === "investor" && (
+                  <Link href="/investidor/oportunidades" className="block rounded px-3 py-2 text-sm font-semibold hover:bg-surface">Área do investidor</Link>
+                )}
+                <Link href="/conta/alertas" className="block rounded px-3 py-2 text-sm hover:bg-surface">Buscas salvas</Link>
                 {user.role === "admin" && (
                   <Link href="/admin" className="block rounded px-3 py-2 text-sm font-semibold hover:bg-surface">Administração</Link>
                 )}

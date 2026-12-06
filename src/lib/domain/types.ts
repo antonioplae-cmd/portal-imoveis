@@ -56,6 +56,10 @@ export type ListingCard = {
   is_sample: boolean;
   created_at: string;
   cover_path: string | null;
+  /** Selo de preço: comparáveis do bairro, razão preço/m² ÷ mediana e a mediana */
+  price_comparables?: number | null;
+  price_ratio?: number | null;
+  price_median_m2?: number | null;
   relevance?: number;
   total_count?: number;
   band_pool_size?: number;

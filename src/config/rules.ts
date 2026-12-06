@@ -59,4 +59,6 @@ export const AI_RULES = {
   maxSuggestionsPerDay: 30,
   /** Busca com IA: pedidos por IP por hora; acima disso, usa o leitor de palavras-chave */
   maxSearchesPerIpPerHour: 30,
+  /** Análise de preço por IA (investidor): pedidos por pessoa por dia */
+  maxAnalysesPerDay: 20,
 } as const;

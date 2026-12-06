@@ -6,12 +6,12 @@ import { getCurrentUser, ROLE_LABEL } from "@/lib/data/auth";
 export const metadata: Metadata = { title: "Minha conta", robots: { index: false } };
 
 const NEXT_STEPS: Record<string, { text: string; phase: string }> = {
-  broker: { text: "Selo de preço comparado com o bairro e feed de vídeos", phase: "Fases 4 e 5" },
-  agency_admin: { text: "Selo de preço comparado com o bairro e feed de vídeos", phase: "Fases 4 e 5" },
-  owner: { text: "Selo de preço comparado com o bairro", phase: "Fase 4" },
-  investor: { text: "Oportunidades abaixo da média e alertas", phase: "Fase 4" },
+  broker: { text: "Feed de vídeos dos imóveis", phase: "Fase 5" },
+  agency_admin: { text: "Feed de vídeos dos imóveis", phase: "Fase 5" },
+  owner: { text: "Feed de vídeos dos imóveis", phase: "Fase 5" },
+  investor: { text: "Feed de vídeos dos imóveis", phase: "Fase 5" },
   admin: { text: "Métricas, denúncias, duplicados e leads contestados", phase: "Fase 5" },
-  buyer: { text: "Buscas salvas e alertas por e-mail", phase: "Fase 4" },
+  buyer: { text: "Feed de vídeos dos imóveis", phase: "Fase 5" },
 };
 
 export default async function AccountPage({ searchParams }: PageProps<"/conta">) {
@@ -41,15 +41,18 @@ export default async function AccountPage({ searchParams }: PageProps<"/conta">)
           Ir para a administração →
         </Link>
       )}
-      <Link href="/investidor/assinatura" className="mt-3 block rounded-xl border border-line p-5 hover:border-brand-300">
-        <span className="font-semibold">Assinatura de investidor</span>
-        <span className="mt-1 block text-sm text-muted">Alertas de imóveis abaixo da média do bairro.</span>
+      <Link href="/investidor" className="mt-3 block rounded-xl border border-line p-5 hover:border-brand-300">
+        <span className="font-semibold">Área do investidor</span>
+        <span className="mt-1 block text-sm text-muted">Oportunidades e alertas de imóveis abaixo da média do bairro.</span>
       </Link>
       <div className="mt-6 rounded-xl bg-surface p-5">
         <p className="font-semibold">Em construção para o seu perfil</p>
         <p className="mt-1 text-sm text-muted">{next.text} ({next.phase}).</p>
       </div>
-      <Link href="/favoritos" className="mt-6 inline-block font-semibold text-brand-700 underline">Ver meus favoritos</Link>
+      <div className="mt-6 flex flex-wrap gap-x-6 gap-y-2">
+        <Link href="/favoritos" className="font-semibold text-brand-700 underline">Ver meus favoritos</Link>
+        <Link href="/conta/alertas" className="font-semibold text-brand-700 underline">Buscas salvas</Link>
+      </div>
     </div>
   );
 }

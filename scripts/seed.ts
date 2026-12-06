@@ -294,7 +294,16 @@ async function main() {
   const adminId = await createUser(`admin@${SAMPLE_DOMAIN}`, "Admin Exemplo", "buyer");
   await db.query("update public.profiles set role = 'admin' where id = $1", [adminId]);
   await createUser(`comprador@${SAMPLE_DOMAIN}`, "Comprador Exemplo", "buyer");
-  await createUser(`investidor@${SAMPLE_DOMAIN}`, "Investidor Exemplo", "investor");
+  const investorId = await createUser(`investidor@${SAMPLE_DOMAIN}`, "Investidor Exemplo", "investor");
+  await db.query(
+    `insert into public.subscriptions (profile_id, plan_id, audience, status, provider, current_period_end)
+     values ($1, 'investidor', 'investor', 'active', 'sample', null)`,
+    [investorId],
+  );
+  await db.query(
+    "insert into public.investor_alerts (profile_id, city_id, purpose, min_discount_pct) values ($1, $2, 'sale', 15)",
+    [investorId, cityId["sao-paulo"]],
+  );
 
   // Anunciantes
   const ids: Record<string, string> = {};
@@ -466,7 +475,7 @@ async function main() {
     where l.is_sample group by 1, 2 order by 1, 2`);
   console.table(summary.rows);
   console.log(`\n${created} imóveis de exemplo criados.`);
-  console.log(`Logins de exemplo (senha "${PASSWORD}"): admin@${SAMPLE_DOMAIN}, comprador@${SAMPLE_DOMAIN}, ana@${SAMPLE_DOMAIN} (corretora Topo), paulo@${SAMPLE_DOMAIN} (proprietário)`);
+  console.log(`Logins de exemplo (senha "${PASSWORD}"): admin@${SAMPLE_DOMAIN}, comprador@${SAMPLE_DOMAIN}, ana@${SAMPLE_DOMAIN} (corretora Topo), paulo@${SAMPLE_DOMAIN} (proprietário), investidor@${SAMPLE_DOMAIN} (plano Investidor)`);
   await db.end();
 }
 

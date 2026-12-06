@@ -77,3 +77,6 @@ export const IconInfo = (p: IconProps) => (
 export const IconHome = (p: IconProps) => (
   <svg {...base(p)}><path d="m3 11 9-7 9 7M5 10v10h14V10" /></svg>
 );
+export const IconBell = (p: IconProps) => (
+  <svg {...base(p)}><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0" /></svg>
+);
