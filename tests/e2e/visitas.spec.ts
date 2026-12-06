@@ -164,7 +164,9 @@ test("anunciante confirma, visitante avalia o corretor, corretor responde e a eq
     const buyer = "(select id from auth.users where email = 'comprador@exemplo.invalid')";
     await db.query(`delete from visits where visitor_id = ${buyer} and advertiser_id = (select id from auth.users where email = 'carla@exemplo.invalid')`);
     await db.query(`delete from broker_reviews where reviewer_id = ${buyer} and broker_id = (select id from auth.users where email = 'carla@exemplo.invalid')`);
+    await db.query("update listing_private set owner_name = null, owner_phone = null, owner_email = null where listing_id = $1", [listing]);
   });
+  const ownerEmail = `e2e-proprietario-${rand(6)}@exemplo.invalid`;
 
   // Visitante pede
   await signIn(page, "comprador@exemplo.invalid", "exemplo123", `/visitas/agendar/${listing}`);
@@ -173,13 +175,42 @@ test("anunciante confirma, visitante avalia o corretor, corretor responde e a eq
   await page.getByRole("button", { name: "Pedir visita" }).click();
   await expect(page).toHaveURL(/\/conta\/visitas/);
 
-  // Corretora confirma
+  // Corretora aceita: antes informa o contato do proprietário
   const carla = await (await browser.newContext()).newPage();
   await signIn(carla, "carla@exemplo.invalid", "exemplo123", "/painel/visitas");
   const item = carla.getByTestId("visit-item").filter({ hasText: "Vou com minha família." }).first();
   await expect(item).toContainText("Identidade confirmada");
-  await item.getByRole("button", { name: "Confirmar visita" }).click();
-  await expect(item.getByTestId("visit-status")).toHaveText("Confirmada");
+  await expect(item.getByRole("button", { name: "Aceitar e pedir ao proprietário" })).toBeDisabled();
+  const ownerForm = item.getByRole("form", { name: /contato do proprietário/ });
+  await ownerForm.getByLabel("Nome do proprietário").fill("Marta Souza");
+  await ownerForm.getByLabel("Celular do proprietário").fill("(11) 98888-7777");
+  await ownerForm.getByLabel("E-mail do proprietário").fill(ownerEmail);
+  await ownerForm.getByRole("button", { name: "Salvar contato" }).click();
+  await expect(carla.getByRole("status").filter({ hasText: "Contato do proprietário salvo" })).toBeVisible();
+  await item.getByRole("button", { name: "Aceitar e pedir ao proprietário" }).click();
+  await expect(item.getByTestId("visit-status")).toHaveText("Aguardando o proprietário");
+  const whatsapp = item.getByRole("link", { name: "Enviar ao proprietário pelo WhatsApp" });
+  const href = (await whatsapp.getAttribute("href"))!;
+  expect(href).toContain("wa.me/5511988887777");
+  const ownerUrl = /(https?:\/\/\S+\/visita\/proprietario\/[A-Za-z0-9_-]+)/.exec(new URL(href).searchParams.get("text")!)![1];
+
+  // O proprietário recebeu o mesmo link por e-mail
+  const sent = await withDb(async (db) => (await db.query("select count(*)::int as n from notifications_log where template = 'visit_owner_approval' and recipient = $1", [ownerEmail])).rows[0].n as number);
+  expect(sent).toBe(1);
+  await page.reload();
+  await expect(page.getByTestId("visit-status").first()).toHaveText("Aguardando o proprietário");
+
+  // Proprietário aprova pelo link, sem conta
+  const owner = await (await browser.newContext()).newPage();
+  await owner.goto(new URL(ownerUrl).pathname);
+  await expect(owner.getByRole("heading", { name: "Pedido de visita ao seu imóvel" })).toBeVisible();
+  await expect(owner.getByText("Comprador S.")).toBeVisible();
+  await expect(owner.getByText(/Identidade confirmada/)).toBeVisible();
+  await owner.getByRole("button", { name: "Aprovar visita" }).click();
+  await expect(owner.getByRole("status").filter({ hasText: "Visita aprovada" })).toBeVisible();
+  await expect(owner.getByTestId("owner-decided")).toHaveText("Você aprovou esta visita.");
+  await carla.reload();
+  await expect(carla.getByTestId("visit-item").filter({ hasText: "Vou com minha família." }).first().getByTestId("visit-status")).toHaveText("Confirmada");
 
   // O horário passa; o visitante vê o endereço e avalia
   await withDb((db) =>
@@ -221,4 +252,49 @@ test("anunciante confirma, visitante avalia o corretor, corretor responde e a eq
   await expect(reported).toHaveCount(0);
   await page.reload();
   await expect(page.getByTestId("review-list").getByRole("listitem").filter({ hasText: "Pontual e explicou" })).toHaveCount(0);
+});
+
+test("corretor publica o contato e o visitante vê telefone, WhatsApp e e-mail", async ({ page, browser }) => {
+  desktopOnly();
+  const elisa = "(select id from auth.users where email = 'elisa@exemplo.invalid')";
+  // Os corretores do seed são de exemplo (sem contato real): aqui a Elisa vira "real" durante o teste
+  await withDb(async (db) => {
+    await db.query(`update brokers set is_sample = false where profile_id = ${elisa}`);
+    await db.query(`update profiles set phone = '+5511977776666', phone_verified_at = now() where id = ${elisa}`);
+    await db.query(`delete from broker_contacts where profile_id = ${elisa}`);
+  });
+  try {
+    const panel = await (await browser.newContext()).newPage();
+    await signIn(panel, "elisa@exemplo.invalid", "exemplo123", "/painel/cadastro");
+    const form = panel.getByRole("form", { name: "Contato público" });
+    await form.getByLabel("E-mail profissional").fill("elisa@imobexemplo.com.br");
+    await form.getByLabel("Telefone do escritório").fill("(11) 3456-7890");
+    await form.getByLabel("Endereço do escritório").fill("Rua Cardoso de Almeida, 100 - Perdizes, São Paulo");
+    await form.getByRole("button", { name: "Salvar contato" }).click();
+    await expect(panel.getByRole("status").filter({ hasText: "Contato público salvo" })).toBeVisible();
+
+    const listing = await listingOf("elisa");
+    await page.goto(`/imovel/x-${listing}`);
+    const card = page.getByTestId("broker-contact");
+    await expect(card).toContainText("(11) 97•••-••••");
+    await expect(card).toContainText("Rua Cardoso de Almeida, 100");
+    await card.getByRole("button", { name: "Ver telefone" }).click();
+    await expect(card.getByTestId("broker-phone")).toHaveText("(11) 97777-6666");
+    const wa = await card.getByRole("link", { name: "WhatsApp" }).getAttribute("href");
+    expect(wa).toContain("wa.me/5511977776666");
+    expect(decodeURIComponent(wa!)).toContain(listing.slice(0, 8).toUpperCase());
+    await expect(card.getByRole("link", { name: "elisa@imobexemplo.com.br" })).toHaveAttribute("href", "mailto:elisa@imobexemplo.com.br");
+    await expect(card.getByRole("link", { name: "(11) 3456-7890" })).toBeVisible();
+
+    // Na vitrine também
+    const slug = await withDb(async (db) => (await db.query(`select slug from brokers where profile_id = ${elisa}`)).rows[0].slug as string);
+    await page.goto(`/c/${slug}`);
+    await page.getByTestId("broker-contact").getByRole("button", { name: "Ver telefone" }).click();
+    await expect(page.getByTestId("broker-phone")).toHaveText("(11) 97777-6666");
+  } finally {
+    await withDb(async (db) => {
+      await db.query(`update brokers set is_sample = true where profile_id = ${elisa}`);
+      await db.query(`delete from broker_contacts where profile_id = ${elisa}`);
+    });
+  }
 });

@@ -8,6 +8,8 @@ import { vitrineUrl } from "@/lib/urls";
 import { brokerRating, brokerReviews } from "@/lib/data/reviews";
 import { getCurrentUser } from "@/lib/data/auth";
 import { RatingSummary } from "@/components/reviews/RatingSummary";
+import { BrokerContactCard } from "@/components/advertiser/BrokerContactCard";
+import { brokerContactTeaser } from "@/lib/data/broker-contact";
 import { ReviewList } from "@/components/reviews/ReviewList";
 
 export async function generateMetadata({ params }: PageProps<"/c/[slug]">): Promise<Metadata> {
@@ -25,12 +27,13 @@ export default async function VitrinePage({ params, searchParams }: PageProps<"/
   const { finalidade, denuncia } = await searchParams;
   const broker = await getBrokerBySlug(slug);
   if (!broker) notFound();
-  const [all, favs, rating, reviews, user] = await Promise.all([
+  const [all, favs, rating, reviews, user, contact] = await Promise.all([
     listingsByAdvertiser(broker.profile_id, { limit: 60 }),
     favoriteIds(),
     brokerRating(broker.profile_id),
     brokerReviews(broker.profile_id),
     getCurrentUser(),
+    brokerContactTeaser(broker.profile_id),
   ]);
   const purpose = finalidade === "aluguel" ? "rent" : finalidade === "venda" ? "sale" : null;
   const listings = purpose ? all.filter((l) => l.purpose === purpose) : all;
@@ -58,8 +61,12 @@ export default async function VitrinePage({ params, searchParams }: PageProps<"/
           <h1 className="text-2xl font-semibold">Imóveis de {broker.display_name}</h1>
           <a href="#avaliacoes" className="mt-1 inline-block hover:underline"><RatingSummary average={rating.average} reviews={rating.reviews} /></a>
           {broker.bio && <p className="mt-2 text-muted">{broker.bio}</p>}
+          <p className="mt-1 text-sm text-muted">CRECI {broker.creci}-{broker.creci_uf}{broker.agency ? ` · ${broker.agency.name}` : ""}</p>
         </div>
-        <ShareButton path={vitrineUrl(slug)} title={`Imóveis de ${broker.display_name}`} label="Compartilhar vitrine" />
+        <div className="flex w-full flex-col items-stretch gap-3 sm:w-80">
+          {contact && <BrokerContactCard brokerId={broker.profile_id} teaser={contact} />}
+          <ShareButton path={vitrineUrl(slug)} title={`Imóveis de ${broker.display_name}`} label="Compartilhar vitrine" />
+        </div>
       </div>
       <nav aria-label="Finalidade" className="mt-6 flex flex-wrap gap-2">
         {tab(null, "Todos", all.length)}

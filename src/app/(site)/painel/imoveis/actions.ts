@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { containsContactInfo } from "@/lib/domain/text";
+import { parseOwnerContact } from "@/lib/domain/visits";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getCurrentUser } from "@/lib/data/auth";
@@ -87,7 +88,12 @@ export async function saveLocation(id: string, _: StepState, formData: FormData)
   });
   if (!parsed.success) return { error: parsed.error.issues[0].message.includes("number") ? "Marque o ponto do imóvel no mapa" : parsed.error.issues[0].message };
   const d = parsed.data;
-  await ownListingOrFail(id);
+  const listing = await ownListingOrFail(id);
+  // Corretor: dados do proprietário (opcionais aqui; exigidos ao confirmar uma visita)
+  const owner = listing.advertiser_kind === "broker"
+    ? parseOwnerContact({ name: formData.get("ownerName"), phone: formData.get("ownerPhone"), email: formData.get("ownerEmail") })
+    : { ok: true as const, value: null };
+  if (!owner.ok) return { error: "Proprietário: informe o nome completo e um celular ou e-mail válido (ou deixe os três campos vazios)." };
 
   const supabase = await createClient();
   const { data: hood } = await supabase.from("neighborhoods").select("id, city_id, center").eq("id", d.neighborhoodId).single();
@@ -112,6 +118,9 @@ export async function saveLocation(id: string, _: StepState, formData: FormData)
     complement: d.complement || null,
     address_normalized: d.street ? normalizeAddress(d.street, d.number, d.cep) : null,
     geom_exact: pointEwkt(exact),
+    ...(listing.advertiser_kind === "broker"
+      ? { owner_name: owner.value?.name ?? null, owner_phone: owner.value?.phone ?? null, owner_email: owner.value?.email ?? null }
+      : {}),
   });
   if (privError) return { error: "Não foi possível salvar o endereço." };
   done(id, "local", formData);

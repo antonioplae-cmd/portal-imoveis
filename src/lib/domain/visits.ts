@@ -1,3 +1,5 @@
+import { normalizeBrPhone } from "./phone";
+
 /**
  * Regras das visitas e das avaliações que a interface também precisa conhecer.
  * O banco confere tudo de novo (funções request_visit, submit_review etc.).
@@ -19,6 +21,7 @@ export const VISIT_RULES = {
 
 export const VISIT_STATUS_LABEL = {
   requested: "Aguardando o anunciante",
+  awaiting_owner: "Aguardando o proprietário",
   confirmed: "Confirmada",
   declined: "Recusada",
   cancelled: "Cancelada",
@@ -41,6 +44,9 @@ export const VISIT_ERRORS: Record<string, string> = {
   VISIT_TOO_MANY: "Você já tem 5 pedidos de visita aguardando resposta. Espere as respostas ou cancele algum.",
   VISIT_NOT_FOUND: "Visita não encontrada.",
   VISIT_STATE: "Esta visita não pode mais ser alterada.",
+  VISIT_OWNER_CONTACT: "Para confirmar, informe o nome e o celular ou o e-mail do proprietário do imóvel. Ele recebe um link para aprovar a visita.",
+  OWNER_RESEND_LIMIT: "Este link já foi reenviado 5 vezes hoje. Fale com o proprietário por telefone.",
+  OWNER_CONTACT_INVALID: "Confira os dados do proprietário: nome completo e um celular ou e-mail válido.",
   REPORT_REASON: "Conte o que aconteceu (pelo menos algumas palavras).",
   REVIEW_LOGIN: "Entre na sua conta para avaliar.",
   REVIEW_RATING: "Escolha uma nota de 1 a 5.",
@@ -50,6 +56,28 @@ export const VISIT_ERRORS: Record<string, string> = {
   REVIEW_NOT_FOUND: "Avaliação não encontrada.",
   CONTACT_INFO: "Não coloque telefone, e-mail ou links no texto: o contato acontece pelo portal.",
 };
+
+/** Prazo do link enviado ao proprietário (vence antes se a visita chegar antes) */
+export const OWNER_LINK_DAYS = 7;
+
+/** Erros da página do proprietário (link de aprovação) */
+export const OWNER_LINK_ERRORS: Record<string, string> = {
+  OWNER_LINK_INVALID: "Este link não é válido. Peça ao corretor um link novo.",
+  OWNER_LINK_USED: "Esta visita já foi respondida por este link.",
+  OWNER_LINK_EXPIRED: "Este link venceu ou a visita já não está aguardando aprovação.",
+  OWNER_LINK_LIMIT: "Muitas tentativas. Espere alguns minutos e tente de novo.",
+};
+
+/** Fim do prazo do link: 7 dias ou o horário da visita, o que vier antes */
+export function ownerLinkExpiry(now: Date, scheduledAt: Date): Date {
+  return new Date(Math.min(now.getTime() + OWNER_LINK_DAYS * 86400_000, scheduledAt.getTime()));
+}
+
+/** Texto da mensagem que o corretor manda ao proprietário pelo WhatsApp */
+export function ownerApprovalMessage(p: { ownerName: string; brokerName: string; listingTitle: string; when: string; url: string; siteName: string }): string {
+  const first = p.ownerName.trim().split(/\s+/)[0];
+  return `Olá, ${first}! Aqui é ${p.brokerName}. Uma pessoa com identidade confirmada pelo ${p.siteName} pediu para visitar o imóvel "${p.listingTitle}" em ${p.when}. Você autoriza? Responda por este link: ${p.url}`;
+}
 
 export function errorKey(message: string | undefined | null): string | null {
   const m = message ?? "";
@@ -125,4 +153,23 @@ export function ratingDisplay(average: number | string | null | undefined, revie
   const n = reviews ?? 0;
   if (average == null || n < VISIT_RULES.minReviewsToShowAverage) return null;
   return { average: Number(average).toLocaleString("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }), reviews: n };
+}
+
+export type OwnerContact = { name: string; phone: string | null; email: string | null };
+
+/**
+ * Dados do proprietário informados pelo corretor. Tudo vazio = "não informado" (null).
+ * Preenchido: nome com pelo menos duas palavras e celular brasileiro ou e-mail válido.
+ */
+export function parseOwnerContact(input: { name?: unknown; phone?: unknown; email?: unknown }): { ok: true; value: OwnerContact | null } | { ok: false } {
+  const name = String(input.name ?? "").trim().replace(/\s+/g, " ");
+  const rawPhone = String(input.phone ?? "").trim();
+  const email = String(input.email ?? "").trim().toLowerCase();
+  if (!name && !rawPhone && !email) return { ok: true, value: null };
+  if (name.length > 120 || !isFullName(name)) return { ok: false };
+  const phone = rawPhone ? normalizeBrPhone(rawPhone) : null;
+  if (rawPhone && !phone) return { ok: false };
+  if (email && (email.length > 200 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))) return { ok: false };
+  if (!phone && !email) return { ok: false };
+  return { ok: true, value: { name, phone, email: email || null } };
 }

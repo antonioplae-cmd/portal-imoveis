@@ -1,3 +1,4 @@
+import { brokerContactTeaser } from "@/lib/data/broker-contact";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -35,9 +36,10 @@ export default async function VitrineListingPage({ params }: PageProps<"/c/[slug
   const { broker, listing } = data;
   if (imovel !== listingSlug(listing)) permanentRedirect(`/c/${slug}/${listingSlug(listing)}`);
 
-  const [sameAdvertiser, favs] = await Promise.all([
+  const [sameAdvertiser, favs, contact] = await Promise.all([
     listingsByAdvertiser(broker.profile_id, { excludeId: listing.id, limit: 6 }),
     favoriteIds(),
+    listing.advertiser_kind === "broker" ? brokerContactTeaser(broker.profile_id) : null,
   ]);
 
   return (
@@ -47,7 +49,7 @@ export default async function VitrineListingPage({ params }: PageProps<"/c/[slug
           <IconChevronLeft size={16} /> Todos os imóveis de {broker.display_name}
         </Link>
       </div>
-      <ListingDetail listing={listing} sameAdvertiser={sameAdvertiser} favorite={favs.has(listing.id)} favorites={favs} context="vitrine" />
+      <ListingDetail listing={listing} sameAdvertiser={sameAdvertiser} favorite={favs.has(listing.id)} favorites={favs} brokerContact={contact} context="vitrine" />
     </>
   );
 }

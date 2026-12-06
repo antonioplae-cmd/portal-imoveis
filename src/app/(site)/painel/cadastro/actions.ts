@@ -6,6 +6,8 @@ import { z } from "zod";
 import { getCurrentUser } from "@/lib/data/auth";
 import { getAdvertiser } from "@/lib/data/advertiser";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { createClient } from "@/lib/supabase/server";
+import { parseBrokerContact } from "@/lib/domain/broker-contact";
 import { normalizeBrPhone } from "@/lib/domain/phone";
 import { isUf, normalizeCreci } from "@/lib/domain/creci";
 import { isValidCpf, normalizeCpf } from "@/lib/domain/cpf";
@@ -196,4 +198,30 @@ export async function submitOwner(_: FormState, formData: FormData): Promise<For
   revalidatePath("/painel", "layout");
   // Próximo passo: assinar o plano Proprietário (o anúncio só vai ao ar com o plano ativo)
   redirect("/assinar/proprietario");
+}
+
+// ---------------------------------------------------------------------
+// Contato público do corretor (aparece no anúncio e na vitrine)
+// ---------------------------------------------------------------------
+export async function saveBrokerContact(formData: FormData): Promise<void> {
+  const adv = await getAdvertiser();
+  if (!adv?.broker) redirect("/painel/cadastro");
+  const parsed = parseBrokerContact({
+    whatsapp: formData.get("whatsapp"),
+    email: formData.get("publicEmail"),
+    officePhone: formData.get("officePhone"),
+    officeAddress: formData.get("officeAddress"),
+  });
+  if (!parsed.ok) redirect(`/painel/cadastro?erro_contato=${encodeURIComponent(parsed.error)}#contato`);
+  const supabase = await createClient();
+  const { error } = await supabase.from("broker_contacts").upsert({
+    profile_id: adv.user.id,
+    whatsapp: parsed.value.whatsapp,
+    public_email: parsed.value.publicEmail,
+    office_phone: parsed.value.officePhone,
+    office_address: parsed.value.officeAddress,
+  });
+  if (error) redirect(`/painel/cadastro?erro_contato=${encodeURIComponent("Não foi possível salvar agora. Tente de novo.")}#contato`);
+  revalidatePath("/c/[slug]", "page");
+  redirect("/painel/cadastro?contato=salvo#contato");
 }

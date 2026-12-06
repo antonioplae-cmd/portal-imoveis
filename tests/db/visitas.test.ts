@@ -42,8 +42,9 @@ async function tx(fn: (h: H) => Promise<void>) {
       },
     });
   } finally {
-    await db.query("reset role");
+    // rollback primeiro: depois de um erro a transação só aceita rollback (e ele também desfaz o "set local role")
     await db.query("rollback");
+    await db.query("reset role");
   }
 }
 
@@ -137,7 +138,21 @@ describe("pedido de visita", () => {
       await expectError("select respond_visit($1, true)", [id], "VISIT_NOT_FOUND");
       expect(await q("select id from visits where id = $1", [id])).toHaveLength(0);
       await as(ana);
-      await q("select respond_visit($1, true)", [id]);
+      // Imóvel de corretor: sem o contato do proprietário não dá para aceitar
+      await admin();
+      await q("update listing_private set owner_name = null, owner_phone = null, owner_email = null where listing_id = $1", [listing]);
+      await as(ana);
+      await expectError("select respond_visit($1, true)", [id], "VISIT_OWNER_CONTACT");
+      await q("update listing_private set owner_name = 'Marta Proprietária', owner_phone = '+5511988887777' where listing_id = $1", [listing]);
+      const [{ status: next }] = await q<{ status: string }>("select respond_visit($1, true) as status", [id]);
+      expect(next).toBe("awaiting_owner");
+      // O proprietário aprova pelo link (o servidor chama com o hash do código)
+      await admin();
+      await q("insert into visit_owner_approvals (visit_id, nonce, token_hash, owner_name, channel, expires_at) values ($1, 'n', 'hash-ok', 'Marta Proprietária', 'whatsapp', now() + interval '1 day')", [id]);
+      const [d] = await q<{ decided_status: string }>("select decided_status from owner_decide_visit('hash-ok', true)");
+      expect(d.decided_status).toBe("confirmed");
+      await expectError("select * from owner_decide_visit('hash-ok', false)", [], "OWNER_LINK_USED");
+      await as(ana);
       await expectError("select finish_visit($1, true)", [id], "VISIT_STATE");
       await admin();
       await q("update visits set scheduled_at = now() - interval '3 hours' where id = $1", [id]);
@@ -225,6 +240,89 @@ describe("avaliações", () => {
       await expectError("select reviewer_id from broker_reviews where broker_id = $1", [ana], "permission denied");
       await expectError("select * from visitor_verifications", [], "permission denied");
       await admin();
+    });
+  });
+});
+
+async function paulo(): Promise<string> {
+  return userId("paulo");
+}
+
+describe("aprovação do proprietário", () => {
+  it("anúncio do próprio dono: a confirmação dele basta", async () => {
+    const buyer = await userId("comprador");
+    const owner = await paulo();
+    await tx(async ({ q, as }) => {
+      await clean(q);
+      const [{ id: listing }] = await q<{ id: string }>("select id from listings where advertiser_id = $1 and status = 'active' limit 1", [owner]);
+      await as(buyer);
+      const [{ id }] = await q<{ id: string }>("select request_visit($1, $2) as id", [listing, visitTime()]);
+      await as(owner);
+      const [{ status }] = await q<{ status: string }>("select respond_visit($1, true) as status", [id]);
+      expect(status).toBe("confirmed");
+    });
+  });
+
+  it("link: recusa, vencimento, cancelamento e acesso só pelo servidor", async () => {
+    const buyer = await userId("comprador");
+    const ana = await userId("ana");
+    await tx(async ({ q, as, admin, expectError }) => {
+      const listing = await anaListing(q);
+      await q("update listing_private set owner_name = 'Marta Proprietária', owner_email = 'marta@exemplo.invalid' where listing_id = $1", [listing]);
+      await as(buyer);
+      const [{ id }] = await q<{ id: string }>("select request_visit($1, $2) as id", [listing, visitTime()]);
+      await as(ana);
+      await q("select respond_visit($1, true)", [id]);
+      // Aguardando o proprietário também conta como pedido aberto
+      await as(buyer);
+      await expectError("select request_visit($1, $2)", [listing, visitTime()], "VISIT_DUPLICATE");
+      // Ninguém além do servidor vê os links nem chama a decisão
+      await expectError("select * from visit_owner_approvals", [], "permission denied");
+      await expectError("select * from owner_decide_visit('x', true)", [], "permission denied");
+      await as(null);
+      await expectError("select * from owner_decide_visit('x', true)", [], "permission denied");
+      // O contato do proprietário é privado do anunciante
+      await as(buyer);
+      expect(await q("select owner_name from listing_private where listing_id = $1", [listing])).toHaveLength(0);
+
+      await admin();
+      await expectError("select * from owner_decide_visit('nao-existe', true)", [], "OWNER_LINK_INVALID");
+      await q("insert into visit_owner_approvals (visit_id, nonce, token_hash, owner_name, channel, expires_at) values ($1, 'n', 'hash-old', 'Marta', 'email', now() - interval '1 minute')", [id]);
+      await expectError("select * from owner_decide_visit('hash-old', true)", [], "OWNER_LINK_EXPIRED");
+      await q("update visit_owner_approvals set token_hash = 'hash-new', expires_at = now() + interval '1 day' where visit_id = $1", [id]);
+      const [d] = await q<{ decided_status: string }>("select decided_status from owner_decide_visit('hash-new', false, 'Prefiro sábado')");
+      expect(d.decided_status).toBe("declined");
+      const [v] = await q<{ response_note: string }>("select response_note from visits where id = $1", [id]);
+      expect(v.response_note).toBe("Prefiro sábado");
+
+      // Cancelar enquanto aguarda o proprietário invalida o link
+      await as(buyer);
+      const [{ id: id2 }] = await q<{ id: string }>("select request_visit($1, $2) as id", [listing, visitTime()]);
+      await as(ana);
+      await q("select respond_visit($1, true)", [id2]);
+      await as(buyer);
+      await q("select cancel_visit($1)", [id2]);
+      await admin();
+      await q("insert into visit_owner_approvals (visit_id, nonce, token_hash, owner_name, channel, expires_at) values ($1, 'n', 'hash-2', 'Marta', 'email', now() + interval '1 day')", [id2]);
+      await expectError("select * from owner_decide_visit('hash-2', true)", [], "OWNER_LINK_EXPIRED");
+    });
+  });
+});
+
+describe("contato público do corretor", () => {
+  it("corretor edita o próprio contato; ninguém mais lê direto", async () => {
+    const ana = await userId("ana");
+    const bruno = await userId("bruno");
+    await tx(async ({ q, as, expectError }) => {
+      await as(ana);
+      await q("insert into broker_contacts (profile_id, public_email, office_phone, office_address) values ($1, 'ana@imob.com.br', '+551134567890', 'Rua A, 10, Pinheiros') on conflict (profile_id) do update set public_email = excluded.public_email", [ana]);
+      expect(await q("select public_email from broker_contacts where profile_id = $1", [ana])).toHaveLength(1);
+      await expectError("insert into broker_contacts (profile_id) values ($1)", [bruno], "row-level security");
+      await expectError("update broker_contacts set public_email = 'invalido' where profile_id = $1", [ana], "check constraint");
+      await as(bruno);
+      expect(await q("select * from broker_contacts where profile_id = $1", [ana])).toHaveLength(0);
+      await as(null);
+      await expectError("select * from broker_contacts", [], "permission denied");
     });
   });
 });

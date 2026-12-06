@@ -29,3 +29,9 @@ export function formatPhone(e164: string): string {
 export function whatsappUrl(e164: string, message: string): string {
   return `https://wa.me/${e164.replace(/\D/g, "")}?text=${encodeURIComponent(message)}`;
 }
+
+/** Telefone com o fim escondido, para mostrar antes do clique: (11) 98•••-•••• */
+export function maskPhone(e164: string): string {
+  const d = e164.replace(/^\+55/, "");
+  return `(${d.slice(0, 2)}) ${d.slice(2, 4)}•••-••••`;
+}

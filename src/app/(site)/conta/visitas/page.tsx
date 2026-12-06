@@ -64,7 +64,7 @@ export default async function MyVisitsPage({ searchParams }: PageProps<"/conta/v
         <ul className="mt-6 space-y-4" data-testid="my-visits">
           {visits.map((v) => {
             const l = byId.get(v.listing_id);
-            const open = (v.status === "requested" || v.status === "confirmed") && new Date(v.scheduled_at).getTime() > now;
+            const open = (v.status === "requested" || v.status === "awaiting_owner" || v.status === "confirmed") && new Date(v.scheduled_at).getTime() > now;
             const canReview = l?.advertiser_kind === "broker" && l.broker_verified && eligible.has(v.advertiser_id) && !reviewShown.has(v.advertiser_id) && myReview.get(v.advertiser_id)?.status !== "removed";
             if (canReview) reviewShown.add(v.advertiser_id);
             return (
@@ -74,6 +74,7 @@ export default async function MyVisitsPage({ searchParams }: PageProps<"/conta/v
                     <p className="font-medium">{l ? <Link href={listingUrl(l)} className="hover:underline">{l.title}</Link> : "Anúncio fora do ar"}</p>
                     <p className="text-sm text-muted">{l ? `${l.neighborhood_name}, ${l.city_name} · ${l.advertiser_name}` : ""}</p>
                     <p className="mt-1 text-sm"><strong>{formatVisitTime(v.scheduled_at)}</strong> · <span data-testid="visit-status">{VISIT_STATUS_LABEL[v.status]}</span></p>
+                    {v.status === "awaiting_owner" && <p className="mt-1 text-sm text-muted">O corretor aceitou. Falta o proprietário do imóvel autorizar o horário; avisamos por e-mail.</p>}
                     {v.status === "confirmed" && addressOf.get(v.listing_id) && <p className="mt-1 text-sm">Endereço: {addressOf.get(v.listing_id)}</p>}
                     {v.response_note && <p className="mt-1 text-sm text-muted">Recado do anunciante: {v.response_note}</p>}
                   </div>

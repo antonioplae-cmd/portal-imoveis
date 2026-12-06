@@ -7,6 +7,7 @@ import {
   createDraft, saveDetails, saveLocation, savePrice, saveText, saveType, suggestCopy, type StepState,
 } from "@/app/(site)/painel/imoveis/actions";
 import { PROPERTY_TYPE_LABEL } from "@/lib/domain/types";
+import { formatPhone } from "@/lib/domain/phone";
 import { AMENITIES, centsToInput } from "@/lib/domain/listing";
 import { LISTING_RULES } from "@/config/rules";
 import type { OwnListing } from "@/lib/data/my-listings";
@@ -164,12 +165,39 @@ export function LocationStep({ listing, cities, neighborhoods }: { listing: OwnL
           <strong>Mostrar o ponto exato no mapa.</strong> Desmarcado, o anúncio mostra só uma área aproximada (cerca de 300 m) e a rua e o número ficam ocultos.
         </span>
       </label>
+      {listing.advertiser_kind === "broker" && <OwnerContactFields owner={listing.private} />}
       <StepFooter pending={pending} back={base(listing.id, "tipo")} />
     </ActionForm>
   );
 }
 
 // ---------------------------------------------------------------------
+/** Contato do proprietário: recebe o link para aprovar cada visita. Não aparece no anúncio. */
+export function OwnerContactFields({ owner }: { owner: { owner_name: string | null; owner_phone: string | null; owner_email: string | null } | null }) {
+  return (
+    <fieldset className="rounded-lg border border-line p-4">
+      <legend className="px-1 text-sm font-semibold">Proprietário do imóvel</legend>
+      <p className="text-xs text-muted">
+        Não aparece no anúncio. Quando você aceitar um pedido de visita, o proprietário recebe um link para aprovar o horário. Informe o celular, o e-mail ou os dois.
+      </p>
+      <div className="mt-3 grid gap-4 sm:grid-cols-3">
+        <label className="text-sm font-medium">
+          Nome do proprietário
+          <input name="ownerName" defaultValue={owner?.owner_name ?? ""} maxLength={120} autoComplete="off" className={inputClass} />
+        </label>
+        <label className="text-sm font-medium">
+          Celular do proprietário
+          <input name="ownerPhone" defaultValue={owner?.owner_phone ? formatPhone(owner.owner_phone) : ""} inputMode="tel" placeholder="(11) 98765-4321" autoComplete="off" className={inputClass} />
+        </label>
+        <label className="text-sm font-medium">
+          E-mail do proprietário
+          <input name="ownerEmail" type="email" defaultValue={owner?.owner_email ?? ""} maxLength={200} autoComplete="off" className={inputClass} />
+        </label>
+      </div>
+    </fieldset>
+  );
+}
+
 function NumberField({ name, label, defaultValue, step = 1 }: { name: string; label: string; defaultValue: number | string | null; step?: number | string }) {
   return (
     <label className="text-sm font-medium">

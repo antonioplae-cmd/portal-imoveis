@@ -17,8 +17,8 @@ export function leadConsent(advertiserName: string) {
 }
 
 export const VISITOR_IDENTITY_CONSENT = {
-  version: "2026-12-09",
-  text: "Autorizo o portal a conferir minha identidade com o CPF, a data de nascimento, a foto do documento e a selfie enviados. Sei que meu nome e minha selfie serão mostrados aos anunciantes dos imóveis que eu agendar, e que meu CPF não será mostrado a ninguém.",
+  version: "2026-12-10",
+  text: "Autorizo o portal a conferir minha identidade com o CPF, a data de nascimento, a foto do documento e a selfie enviados. Sei que meu nome e minha selfie serão mostrados aos anunciantes dos imóveis que eu agendar, que o proprietário do imóvel verá meu primeiro nome e a confirmação da identidade para autorizar a visita, e que meu CPF não será mostrado a ninguém.",
 } as const;
 
 export const BACKGROUND_CONSENT = {

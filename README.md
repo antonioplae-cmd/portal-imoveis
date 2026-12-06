@@ -65,8 +65,20 @@ MVP de um portal de imóveis no modelo de assinatura: corretores, imobiliárias 
 - Cada imóvel é avisado uma vez por alerta (tabela `alert_deliveries`). Só entram imóveis publicados depois que o alerta foi criado.
 - Job `/api/cron/alertas`: diário pela Vercel (recalcula os selos e envia alertas diários e buscas salvas) e, com `?frequencia=imediata`, a cada 5 minutos pelo Supabase (veja abaixo).
 
+**Contato do corretor no site:**
+- Na página do imóvel e na vitrine, o botão **"Ver telefone"** mostra o celular confirmado do corretor, o botão de WhatsApp com mensagem pronta (com o código do imóvel), o e-mail profissional, o telefone do escritório e o endereço.
+- O corretor preenche em **Meu cadastro → Contato público** (`/painel/cadastro#contato`). O celular é sempre o confirmado por código; para trocar, confirma o número novo.
+- Cada abertura conta como "telefone visto" nas estatísticas do anúncio (uma por pessoa e anúncio por dia). Limite de 30 aberturas por hora por IP, contra coleta automática de telefones.
+- Proprietários continuam com o contato pelo formulário com celular confirmado. Nos corretores de exemplo, o botão avisa que não há contato real.
+
 **Visitas seguras e nota do corretor:**
 - **Agendar visita** na página do imóvel (`/visitas/agendar/[id]`): a pessoa escolhe dia e horário (7h às 20h, de 2 horas a 60 dias à frente) e o anunciante confirma ou recusa em `/painel/visitas`.
+- **Aprovação do proprietário** (imóveis anunciados por corretor):
+  - O corretor aceita o pedido e a visita fica "Aguardando o proprietário". Para aceitar, o anúncio precisa ter o nome e o celular ou o e-mail do proprietário: na etapa "Local" do anúncio ou direto no pedido. Esses dados ficam com o endereço exato e não aparecem no anúncio.
+  - O proprietário recebe um link (`/visita/proprietario/[código]`) por e-mail e, pelo botão "Enviar ao proprietário pelo WhatsApp", com a mensagem pronta. Ele aprova ou recusa sem criar conta e vê o horário, o primeiro nome do visitante, o selo de identidade e o corretor.
+  - O link vale 7 dias ou até o horário da visita. "Reenviar link" gera um link novo e o anterior para de funcionar. O banco guarda só o hash do código.
+  - Só depois da aprovação a visita fica "Confirmada" e o visitante vê o endereço. Corretor e visitante recebem e-mail com a resposta.
+  - Imóvel anunciado pelo próprio dono: a confirmação dele já basta.
 - **Identidade confirmada antes da primeira visita** (`/conta/verificacao`): celular confirmado, nome completo, CPF, data de nascimento, foto do documento e selfie com o documento.
   - O CPF fica guardado só como hash. Um CPF serve para uma conta.
   - O anunciante vê o nome, a selfie e o selo "Identidade confirmada", nunca o CPF.

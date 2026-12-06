@@ -36,14 +36,14 @@ export type OwnListing = {
   updated_at: string;
   neighborhood: { name: string; slug: string } | null;
   city: { name: string; slug: string; uf: string } | null;
-  private: { cep: string | null; street: string | null; number: string | null; complement: string | null; lat: number | null; lng: number | null } | null;
+  private: { cep: string | null; street: string | null; number: string | null; complement: string | null; owner_name: string | null; owner_phone: string | null; owner_email: string | null; lat: number | null; lng: number | null } | null;
   media: { id: string; kind: "photo" | "video"; storage_path: string; position: number; width: number | null; height: number | null }[];
   lat: number | null;
   lng: number | null;
 };
 
 const SELECT =
-  "*, neighborhood:neighborhoods(name, slug), city:cities(name, slug, uf), private:listing_private(cep, street, number, complement, geom_exact), media:listing_media(id, kind, storage_path, position, width, height)";
+  "*, neighborhood:neighborhoods(name, slug), city:cities(name, slug, uf), private:listing_private(cep, street, number, complement, owner_name, owner_phone, owner_email, geom_exact), media:listing_media(id, kind, storage_path, position, width, height)";
 
 type Raw = Omit<OwnListing, "private" | "lat" | "lng"> & { private: (Omit<NonNullable<OwnListing["private"]>, "lat" | "lng"> & { geom_exact: unknown }) | null };
 

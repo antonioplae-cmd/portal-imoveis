@@ -233,7 +233,7 @@ export async function resolveVisitorReport(formData: FormData) {
       .from("visits")
       .update({ status: "cancelled", cancelled_by: admin.id, response_note: "Cancelada pela equipe do portal." })
       .eq("visitor_id", report.visitor_id)
-      .in("status", ["requested", "confirmed"])
+      .in("status", ["requested", "awaiting_owner", "confirmed"])
       .gt("scheduled_at", now);
   }
   await db.from("audit_log").insert({ actor_id: admin.id, action: `visitor_report_${d.decision}`, target_table: "visitor_reports", target_id: d.reportId, details: { visitor: report.visitor_id } });

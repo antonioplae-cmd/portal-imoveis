@@ -1,3 +1,4 @@
+import { brokerContactTeaser } from "@/lib/data/broker-contact";
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
 import { favoriteIds, getListing, listingsByAdvertiser } from "@/lib/data/listings";
@@ -30,12 +31,13 @@ export default async function ListingPage({ params }: PageProps<"/imovel/[slug]"
   if (!listing) notFound();
   if (slug !== listingSlug(listing)) permanentRedirect(`/imovel/${listingSlug(listing)}`);
 
-  const [sameAdvertiser, favs] = await Promise.all([
+  const [sameAdvertiser, favs, contact] = await Promise.all([
     listingsByAdvertiser(listing.advertiser_id, { excludeId: listing.id, limit: 6 }),
     favoriteIds(),
+    listing.advertiser_kind === "broker" ? brokerContactTeaser(listing.advertiser_id) : null,
   ]);
 
   return (
-    <ListingDetail listing={listing} sameAdvertiser={sameAdvertiser} favorite={favs.has(listing.id)} favorites={favs} context="portal" />
+    <ListingDetail listing={listing} sameAdvertiser={sameAdvertiser} favorite={favs.has(listing.id)} favorites={favs} brokerContact={contact} context="portal" />
   );
 }

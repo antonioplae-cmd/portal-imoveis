@@ -14,17 +14,21 @@ import { LeadContact } from "./LeadContact";
 import { FavoriteButton } from "./FavoriteButton";
 import { ListingCard } from "./ListingCard";
 import { PriceBadgeExplainer } from "./PriceBadge";
+import { BrokerContactCard } from "@/components/advertiser/BrokerContactCard";
+import type { BrokerContactTeaser } from "@/lib/data/broker-contact";
 
 type Props = {
   listing: Detail;
   sameAdvertiser: Card[];
   favorite: boolean;
   favorites: Set<string>;
+  /** Contato público do corretor (só anúncios de corretor aprovado) */
+  brokerContact?: BrokerContactTeaser | null;
   /** "portal": página normal; "vitrine": dentro da vitrine exclusiva do corretor */
   context: "portal" | "vitrine";
 };
 
-export function ListingDetail({ listing: l, sameAdvertiser, favorite, favorites, context }: Props) {
+export function ListingDetail({ listing: l, sameAdvertiser, favorite, favorites, brokerContact, context }: Props) {
   const photos = l.media
     .filter((m) => m.kind === "photo")
     .map((m, i) => ({ src: mediaUrl(m.storage_path)!, alt: m.alt_text ?? `Foto ${i + 1} do imóvel` }));
@@ -185,6 +189,11 @@ export function ListingDetail({ listing: l, sameAdvertiser, favorite, favorites,
                 </p>
               )}
               <div className="mt-4">
+                {brokerContact && (
+                  <div className="mb-3">
+                    <BrokerContactCard brokerId={l.advertiser_id} listingId={l.id} teaser={brokerContact} />
+                  </div>
+                )}
                 <LeadContact
                   listingId={l.id}
                   listingTitle={l.title}

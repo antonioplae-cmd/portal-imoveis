@@ -44,7 +44,8 @@ export default async function ScheduleVisitPage({ params }: PageProps<"/visitas/
         <p className="flex items-start gap-2 font-medium"><IconShield size={18} className="mt-0.5 shrink-0" /> Visita segura</p>
         <p className="mt-1 text-muted">
           Toda visita pelo portal tem a identidade do visitante confirmada. {listing.advertiser_name} vê seu nome e sua selfie e confirma o horário.
-          O endereço exato aparece depois da confirmação.
+          {listing.advertiser_kind === "broker" && " Depois, o proprietário do imóvel também aprova o horário (ele vê só seu primeiro nome e a confirmação da identidade)."}
+          {" "}O endereço exato aparece depois da confirmação.
         </p>
       </div>
 

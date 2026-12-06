@@ -48,6 +48,12 @@ export const OTP_RULES = {
   rememberDays: 30,
 } as const;
 
+/** Contato público do corretor (botão "Ver telefone") */
+export const BROKER_CONTACT_RULES = {
+  /** Aberturas por IP por hora: acima disso parece coleta automática de telefones */
+  maxRevealsPerIpPerHour: 30,
+} as const;
+
 export const LEAD_RULES = {
   /** Mesmo telefone + mesmo anunciante dentro deste prazo = agrupado no lead anterior */
   dedupDays: 30,
