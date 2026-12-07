@@ -70,6 +70,7 @@ export default async function PrivacyPage() {
 const CONSENT_LABEL: Record<string, string> = {
   terms_and_privacy: "Termos de uso e política de privacidade",
   contact_by_advertiser: "Contato do anunciante sobre um imóvel",
+  whatsapp_notifications: "Avisos pelo WhatsApp (desligue em Meu cadastro, no painel)",
   visitor_identity: "Conferência de identidade para visitas",
   background_check: "Conferência de antecedentes",
   creci_declaration: "Declaração do CRECI",

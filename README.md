@@ -200,7 +200,7 @@ Painel do banco (Supabase Studio): http://127.0.0.1:54323 · E-mails de teste: h
   - Conteúdo real dos arquivos enviados conferido pelos primeiros bytes: arquivo que não é foto, vídeo ou PDF de verdade é apagado.
   - Funções do banco que exigem login fechadas para visitantes.
   - Teste automático (`tests/db/seguranca.test.ts`) que falha se uma tabela nova ficar sem RLS ou se algo novo for liberado ao visitante sem querer.
-  - Em modo produção, o código de celular simulado é desligado (precisa de um provedor real: veja `docs/DEPLOY.md`).
+  - Em modo produção, o código de celular simulado é desligado (o envio real é pelo WhatsApp: veja `docs/WHATSAPP.md`).
 - **Senha:** "Esqueci minha senha" em `/entrar` manda um link por e-mail que leva a `/conta/senha`; "Trocar senha" na conta.
 - **LGPD** (`/conta/privacidade`):
   - Baixar todos os seus dados em JSON e ver os consentimentos registrados, com a versão do texto aceito.
@@ -213,6 +213,12 @@ Painel do banco (Supabase Studio): http://127.0.0.1:54323 · E-mails de teste: h
 - **Páginas:** `/para-corretores`, `/para-investidores` (com a contagem real de anúncios abaixo da média), `/termos` e `/privacidade` em rascunho para revisão de advogado (dados da empresa em `src/config/legal.ts`), página 404 e página de erro.
 - **Imagens:** só WEBP, poucos tamanhos e 31 dias de cache, para gastar menos com conversão de imagem na Vercel; os primeiros cartões carregam sem esperar a rolagem.
 - **Publicação:** passo a passo completo em [`docs/DEPLOY.md`](./docs/DEPLOY.md).
+
+**WhatsApp oficial (Passo 2):**
+- **Código pelo WhatsApp:** com `OTP_PROVIDER=whatsapp`, o código de confirmação do celular vai pelo modelo de autenticação da Meta, com botão "Copiar código". A tela acompanha a entrega e avisa quando o número não tem WhatsApp.
+- **Avisos ao anunciante:** contato novo, pedido de visita e anúncio perto de sair do ar também chegam no WhatsApp, para quem liga os avisos em Painel → Meu cadastro. A autorização fica registrada com o texto aceito e o número; responder **SAIR** desliga na hora.
+- **Webhook** `/api/webhooks/whatsapp`: confere a assinatura da Meta, atualiza a entrega de cada código e aviso e trata o SAIR.
+- Na versão de teste, sem configuração, as mensagens são simuladas (aparecem no registro do servidor). Configuração passo a passo em [`docs/WHATSAPP.md`](./docs/WHATSAPP.md).
 
 ## Comandos
 

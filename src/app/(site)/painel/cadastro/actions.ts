@@ -10,7 +10,8 @@ import { verifyStoredFiles } from "@/lib/server/upload-check";
 import { DOCUMENT_KINDS, IMAGE_KINDS } from "@/lib/domain/file-type";
 import { createClient } from "@/lib/supabase/server";
 import { parseBrokerContact } from "@/lib/domain/broker-contact";
-import { normalizeBrPhone } from "@/lib/domain/phone";
+import { formatPhone, normalizeBrPhone } from "@/lib/domain/phone";
+import { WHATSAPP_CONSENT } from "@/config/whatsapp";
 import { isUf, normalizeCreci } from "@/lib/domain/creci";
 import { isValidCpf, normalizeCpf } from "@/lib/domain/cpf";
 import { slugify } from "@/lib/format";
@@ -27,7 +28,7 @@ export type FormState = { error?: string; fields?: Record<string, string> };
 // ---------------------------------------------------------------------
 // Telefone do anunciante (confirmado por código)
 // ---------------------------------------------------------------------
-export type PhoneCodeResult = { ok: true; challengeId: string; phone: string; devCode?: string } | { ok: false; error: string };
+export type PhoneCodeResult = { ok: true; challengeId: string; phone: string; devCode?: string; channel: string } | { ok: false; error: string };
 
 export async function sendPhoneCode(rawPhone: string): Promise<PhoneCodeResult> {
   const user = await getCurrentUser();
@@ -36,7 +37,7 @@ export async function sendPhoneCode(rawPhone: string): Promise<PhoneCodeResult> 
   if (!phone) return { ok: false, error: "Informe um celular com DDD, por exemplo (11) 98765-4321." };
   const res = await sendOtp(phone, "profile", await requestIpHash());
   if (!res.ok) return { ok: false, error: OTP_ERROR_MESSAGE[res.error] };
-  return { ok: true, challengeId: res.challengeId, phone, devCode: res.devCode };
+  return { ok: true, challengeId: res.challengeId, phone, devCode: res.devCode, channel: res.channel };
 }
 
 export async function confirmPhoneCode(challengeId: string, phone: string, code: string): Promise<{ ok: boolean; error?: string }> {
@@ -231,4 +232,35 @@ export async function saveBrokerContact(formData: FormData): Promise<void> {
   if (error) redirect(`/painel/cadastro?erro_contato=${encodeURIComponent("Não foi possível salvar agora. Tente de novo.")}#contato`);
   revalidatePath("/c/[slug]", "page");
   redirect("/painel/cadastro?contato=salvo#contato");
+}
+
+// ---------------------------------------------------------------------
+// Avisos pelo WhatsApp (opt-in explícito, registrado em consents)
+// ---------------------------------------------------------------------
+export async function setWhatsAppAlerts(formData: FormData): Promise<void> {
+  const adv = await getAdvertiser();
+  if (!adv) redirect("/entrar?voltar=/painel/cadastro");
+  const on = formData.get("ligar") === "1";
+  const db = createAdminClient();
+  if (on) {
+    const phone = adv.profile.phone_verified_at ? adv.profile.phone : null;
+    if (!phone) redirect("/painel/cadastro?avisos=sem-celular#avisos");
+    // Uma autorização ativa por vez: a nova (com o número atual) substitui a anterior
+    await db.from("consents").update({ revoked_at: new Date().toISOString() }).eq("profile_id", adv.user.id).eq("purpose", WHATSAPP_CONSENT.purpose).is("revoked_at", null);
+    const { error } = await db.from("consents").insert({
+      subject_phone_e164: phone,
+      profile_id: adv.user.id,
+      purpose: WHATSAPP_CONSENT.purpose,
+      text_version: WHATSAPP_CONSENT.version,
+      text_snapshot: WHATSAPP_CONSENT.text(formatPhone(phone)),
+      ip_hash: await requestIpHash(),
+      user_agent: await requestUserAgent(),
+    });
+    if (error) throw error;
+  } else {
+    await db.from("consents").update({ revoked_at: new Date().toISOString() }).eq("profile_id", adv.user.id).eq("purpose", WHATSAPP_CONSENT.purpose).is("revoked_at", null);
+  }
+  revalidatePath("/painel/cadastro");
+  revalidatePath("/conta/privacidade");
+  redirect(`/painel/cadastro?avisos=${on ? "ligados" : "desligados"}#avisos`);
 }

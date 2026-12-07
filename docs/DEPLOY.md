@@ -16,7 +16,7 @@ Você vai precisar de contas em:
 | [Supabase](https://supabase.com) | Banco de dados, contas e arquivos | Sim |
 | [Resend](https://resend.com) (ou outro SMTP) | E-mails de confirmação, senha e avisos | Sim |
 | [Asaas](https://www.asaas.com) | Cobrança dos planos | Sim, para cobrar |
-| Provedor de SMS ou WhatsApp | Código de confirmação do celular | **Sim** (ver passo 6) |
+| Meta Business (WhatsApp oficial) | Código de confirmação do celular e avisos aos anunciantes | **Sim** (ver passo 6) |
 | [Anthropic](https://console.anthropic.com) | Busca com IA, sugestão de texto, análise de preço | Não (sem a chave o site usa textos prontos e a busca comum) |
 | Provedor de mapas (MapTiler, Stadia Maps ou similar) | Imagens do mapa | Recomendado (ver passo 8) |
 | Domínio próprio | Endereço do site | Recomendado |
@@ -175,11 +175,11 @@ Marque **Production** (e Preview, se for usar endereços de teste com outro banc
 
 ---
 
-## 6. Código de confirmação do celular (obrigatório)
+## 6. WhatsApp: código de confirmação e avisos (obrigatório)
 
-Na versão de teste o código aparece na tela. **Em modo produção o código simulado é desligado** e o envio falha até haver um provedor real, porque senão qualquer número passaria por "confirmado".
+Na versão de teste o código aparece na tela. **Em modo produção o código simulado é desligado**, porque senão qualquer número passaria por "confirmado". O envio real é pelo WhatsApp oficial (Cloud API da Meta).
 
-O envio fica em `src/lib/otp/index.ts`: implemente a interface `OtpProvider` com o provedor escolhido (WhatsApp Business API, Twilio, Zenvia ou outro), registre no `getOtpProvider()` com um nome (por exemplo `OTP_PROVIDER=whatsapp`) e coloque a chave como variável de ambiente.
+Siga o passo a passo em [`docs/WHATSAPP.md`](./WHATSAPP.md): conta Meta Business verificada, número, token permanente, os 4 modelos de mensagem, webhook e as variáveis `OTP_PROVIDER=whatsapp` e `WHATSAPP_*`. Comece cedo: a verificação da empresa e a aprovação dos modelos pela Meta podem levar alguns dias.
 
 ---
 

@@ -5,14 +5,17 @@ import { hmac, randomCode, safeEqual } from "@/lib/server/hash";
 import { withinRateLimit } from "@/lib/server/rate-limit";
 import { OTP_RULES } from "@/config/rules";
 import { SITE } from "@/config/site";
+import { sendWhatsApp, WHATSAPP } from "@/lib/whatsapp/client";
+import { buildOtpMessage, deliveryProblem, STATUS_RANK, type DeliveryStatus } from "@/lib/whatsapp/payload";
 
 export type OtpPurpose = "lead" | "profile";
 
 export interface OtpProvider {
-  readonly id: string;
+  readonly id: "mock" | "whatsapp";
   /** Mock: o código aparece na tela (versão de teste) e no log do servidor */
   readonly exposesCode: boolean;
-  send(phoneE164: string, code: string): Promise<void>;
+  /** Devolve o id da mensagem no provedor, para acompanhar a entrega */
+  send(phoneE164: string, code: string): Promise<string | null>;
 }
 
 class MockOtpProvider implements OtpProvider {
@@ -23,19 +26,30 @@ class MockOtpProvider implements OtpProvider {
     // sem um provedor real configurado, o envio falha (e o erro aparece nos registros).
     if (!SITE.isPreview) throw new Error("OTP_PROVIDER não configurado: o código simulado não funciona em produção");
     console.info(`[código de verificação simulado] ${phone}: ${code}`);
+    return null;
+  }
+}
+
+/** WhatsApp oficial (Cloud API da Meta), com o modelo de autenticação aprovado (docs/WHATSAPP.md) */
+export class WhatsAppOtpProvider implements OtpProvider {
+  readonly id = "whatsapp";
+  readonly exposesCode = false;
+  async send(phone: string, code: string) {
+    return sendWhatsApp(buildOtpMessage({ to: phone, template: WHATSAPP.otpTemplate(), language: WHATSAPP.language(), code }));
   }
 }
 
 export function getOtpProvider(): OtpProvider {
   switch (process.env.OTP_PROVIDER ?? "mock") {
-    // "whatsapp" (API oficial) entra no Passo 2
+    case "whatsapp":
+      return new WhatsAppOtpProvider();
     default:
       return new MockOtpProvider();
   }
 }
 
 export type SendOtpResult =
-  | { ok: true; challengeId: string; devCode?: string }
+  | { ok: true; challengeId: string; devCode?: string; channel: OtpProvider["id"] }
   | { ok: false; error: "rate_limited" | "send_failed" };
 
 export async function sendOtp(phoneE164: string, purpose: OtpPurpose, ipHash: string): Promise<SendOtpResult> {
@@ -56,13 +70,16 @@ export async function sendOtp(phoneE164: string, purpose: OtpPurpose, ipHash: st
   });
   if (error) throw error;
 
+  let messageId: string | null;
   try {
-    await provider.send(phoneE164, code);
+    messageId = await provider.send(phoneE164, code);
   } catch (e) {
     console.error(`[otp] falha no envio: ${(e as Error).message}`);
+    await createAdminClient().from("otp_challenges").update({ provider: provider.id, delivery_status: "failed", delivery_error: (e as Error).message.slice(0, 300) }).eq("id", id);
     return { ok: false, error: "send_failed" };
   }
-  return { ok: true, challengeId: id, devCode: provider.exposesCode ? code : undefined };
+  await createAdminClient().from("otp_challenges").update({ provider: provider.id, provider_message_id: messageId, delivery_status: messageId ? "accepted" : null }).eq("id", id);
+  return { ok: true, challengeId: id, devCode: provider.exposesCode ? code : undefined, channel: provider.id };
 }
 
 export type VerifyOtpResult =
@@ -105,3 +122,17 @@ export const OTP_ERROR_MESSAGE: Record<string, string> = {
   expired: "O código expirou. Peça um novo.",
   too_many_attempts: "Tentativas esgotadas. Peça um novo código.",
 };
+
+export type OtpDelivery = { status: DeliveryStatus | "accepted" | "unknown"; problem: string | null };
+
+/** Situação da entrega do código (atualizada pelo webhook do WhatsApp). Não revela o código nem o número. */
+export async function otpDelivery(challengeId: string): Promise<OtpDelivery> {
+  const { data } = await createAdminClient()
+    .from("otp_challenges")
+    .select("delivery_status, delivery_error_code, created_at")
+    .eq("id", challengeId)
+    .maybeSingle();
+  if (!data || !data.delivery_status || Date.now() - new Date(data.created_at).getTime() > OTP_RULES.ttlMinutes * 60_000) return { status: "unknown", problem: null };
+  const status = (data.delivery_status in STATUS_RANK ? data.delivery_status : "unknown") as OtpDelivery["status"];
+  return { status, problem: status === "failed" ? deliveryProblem(data.delivery_error_code ?? -1) : null };
+}

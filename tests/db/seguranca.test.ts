@@ -58,6 +58,7 @@ describe("revisão de segurança do banco", () => {
   it("funções só do servidor não são executáveis por quem está logado", async () => {
     const serverOnly = [
       "admin_metrics", "detect_duplicates", "hit_rate_limit", "rate_limit_peek", "owner_decide_visit", "listing_owner_contact_ok",
+      "whatsapp_delivery_update", "whatsapp_opt_out", "prepare_account_deletion",
     ];
     const r = await rows<{ proname: string }>(
       `select distinct p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace

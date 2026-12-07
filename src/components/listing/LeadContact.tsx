@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { confirmLead, startLead, type LeadContact as Contact, type LeadInput } from "@/app/(site)/imovel/lead-actions";
 import { leadConsent } from "@/lib/domain/consents";
 import { formatPhone } from "@/lib/domain/phone";
+import { OtpDeliveryHint } from "@/components/forms/OtpDeliveryHint";
 import { DevCodeNotice, FormAlert, inputClass } from "@/components/forms/ui";
 import { IconPhone } from "@/components/ui/icons";
 
@@ -12,7 +13,7 @@ type Props = { listingId: string; advertiserName: string; advertiserLabel: strin
 export function LeadContact({ listingId, advertiserName, advertiserLabel, listingTitle, source }: Props) {
   const [open, setOpen] = useState(false);
   const [form, setForm] = useState({ name: "", phone: "", message: `Olá! Tenho interesse no imóvel "${listingTitle}". Podemos conversar?`, consent: false });
-  const [challenge, setChallenge] = useState<{ id: string; phone: string; devCode?: string } | null>(null);
+  const [challenge, setChallenge] = useState<{ id: string; phone: string; devCode?: string; channel?: string } | null>(null);
   const [code, setCode] = useState("");
   const [contact, setContact] = useState<Contact | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -69,6 +70,7 @@ export function LeadContact({ listingId, advertiserName, advertiserLabel, listin
       >
         <p className="text-sm">Digite o código de 6 dígitos enviado para <strong>{formatPhone(challenge.phone)}</strong>.</p>
         <DevCodeNotice code={challenge.devCode} />
+        <OtpDeliveryHint challengeId={challenge.id} channel={challenge.channel} />
         <FormAlert error={error} />
         <label className="block text-sm font-medium">
           Código
@@ -92,7 +94,7 @@ export function LeadContact({ listingId, advertiserName, advertiserLabel, listin
         start(async () => {
           setError(null);
           const r = await startLead(input());
-          if (r.step === "code") setChallenge({ id: r.challengeId, phone: r.phone, devCode: r.devCode });
+          if (r.step === "code") setChallenge({ id: r.challengeId, phone: r.phone, devCode: r.devCode, channel: r.channel });
           else if (r.step === "done") setContact(r.contact);
           else setError(r.error);
         });

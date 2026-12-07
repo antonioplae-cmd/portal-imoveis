@@ -11,6 +11,7 @@ import { containsContactInfo } from "@/lib/domain/text";
 import { formatVisitTime } from "@/lib/visits/format";
 import { emailOf } from "@/lib/server/users";
 import { sendEmail } from "@/lib/email";
+import { notifyWhatsApp } from "@/lib/notify/whatsapp";
 import { SITE } from "@/config/site";
 
 export type VisitFormState = { error?: string; fields?: { when?: string; note?: string } };
@@ -50,6 +51,9 @@ export async function requestVisit(listingId: string, _: VisitFormState, formDat
         `\n\nConfirme ou recuse em ${SITE.url}/painel/visitas`,
       payload: { visitId },
     });
+  }
+  if (listing) {
+    await notifyWhatsApp(listing.advertiser_id, "visitRequested", [visitor?.full_name ?? "Um visitante", listing.title, formatVisitTime(when.toISOString()), `${SITE.url}/painel/visitas`], { visitId });
   }
   revalidatePath("/conta/visitas");
   redirect("/conta/visitas?pedido=1");

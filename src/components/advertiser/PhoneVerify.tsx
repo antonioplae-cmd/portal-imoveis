@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { confirmPhoneCode, sendPhoneCode } from "@/app/(site)/painel/cadastro/actions";
 import { formatPhone } from "@/lib/domain/phone";
+import { OtpDeliveryHint } from "@/components/forms/OtpDeliveryHint";
 import { DevCodeNotice, FormAlert, inputClass, secondaryButton } from "@/components/forms/ui";
 import { IconCheck } from "@/components/ui/icons";
 
@@ -13,7 +14,7 @@ export function PhoneVerify({ verifiedPhone, help = ADVERTISER_HELP }: { verifie
   const router = useRouter();
   const [editing, setEditing] = useState(!verifiedPhone);
   const [phone, setPhone] = useState("");
-  const [challenge, setChallenge] = useState<{ id: string; phone: string; devCode?: string } | null>(null);
+  const [challenge, setChallenge] = useState<{ id: string; phone: string; devCode?: string; channel?: string } | null>(null);
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
@@ -47,7 +48,7 @@ export function PhoneVerify({ verifiedPhone, help = ADVERTISER_HELP }: { verifie
               start(async () => {
                 setError(null);
                 const r = await sendPhoneCode(phone);
-                if (r.ok) setChallenge({ id: r.challengeId, phone: r.phone, devCode: r.devCode });
+                if (r.ok) setChallenge({ id: r.challengeId, phone: r.phone, devCode: r.devCode, channel: r.channel });
                 else setError(r.error);
               })
             }
@@ -59,6 +60,7 @@ export function PhoneVerify({ verifiedPhone, help = ADVERTISER_HELP }: { verifie
         <>
           <p className="text-sm">Enviamos um código de 6 dígitos para <strong>{formatPhone(challenge.phone)}</strong>.</p>
           <DevCodeNotice code={challenge.devCode} />
+        <OtpDeliveryHint challengeId={challenge.id} channel={challenge.channel} />
           <div className="flex gap-2">
             <label className="flex-1">
               <span className="sr-only">Código</span>

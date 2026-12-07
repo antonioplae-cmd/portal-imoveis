@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getAdvertiser } from "@/lib/data/advertiser";
 import { getCities } from "@/lib/data/listings";
 import { PhoneVerify } from "@/components/advertiser/PhoneVerify";
+import { WhatsAppAlerts } from "@/components/advertiser/WhatsAppAlerts";
 import { BrokerOnboardingForm, OwnerOnboardingForm } from "@/components/advertiser/OnboardingForms";
 import { CreciStatus } from "@/components/advertiser/CreciStatus";
 import { formatPhone } from "@/lib/domain/phone";
@@ -16,7 +17,7 @@ export const metadata: Metadata = { title: "Cadastro de anunciante", robots: { i
 export default async function OnboardingPage({ searchParams }: PageProps<"/painel/cadastro">) {
   const adv = await getAdvertiser();
   if (!adv) redirect("/entrar?voltar=/painel/cadastro");
-  const { tipo, contato, erro_contato } = await searchParams;
+  const { tipo, contato, erro_contato, avisos } = await searchParams;
   const cities = (await getCities()).map(({ id, name, uf }) => ({ id, name, uf }));
 
   // Cadastro já feito: mostra os dados e o status (corretor reprovado pode reenviar)
@@ -32,6 +33,7 @@ export default async function OnboardingPage({ searchParams }: PageProps<"/paine
           <Row label="Declaração de propriedade">{adv.owner.ownership_declared_at ? new Date(adv.owner.ownership_declared_at).toLocaleDateString("pt-BR") : "-"}</Row>
         </dl>
         <p className="mt-4 text-sm text-muted">Os anúncios de proprietário passam por uma revisão rápida antes de entrar no ar.</p>
+        <WhatsAppAlerts profileId={adv.user.id} verifiedPhone={adv.profile.phone_verified_at ? adv.profile.phone : null} status={typeof avisos === "string" ? avisos : undefined} />
       </section>
     );
   }
@@ -85,6 +87,7 @@ export default async function OnboardingPage({ searchParams }: PageProps<"/paine
           </label>
           <button className="rounded-lg bg-brand-900 px-4 py-2 text-sm font-semibold text-white">Salvar contato</button>
         </form>
+        <WhatsAppAlerts profileId={adv.user.id} verifiedPhone={adv.profile.phone_verified_at ? adv.profile.phone : null} status={typeof avisos === "string" ? avisos : undefined} />
       </section>
     );
   }

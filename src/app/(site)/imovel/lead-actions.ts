@@ -12,6 +12,7 @@ import { requestIpHash, requestUserAgent } from "@/lib/server/request";
 import { withinRateLimit } from "@/lib/server/rate-limit";
 import { OTP_ERROR_MESSAGE, sendOtp, verifyOtp } from "@/lib/otp";
 import { sendEmail } from "@/lib/email";
+import { notifyWhatsApp } from "@/lib/notify/whatsapp";
 import { SITE } from "@/config/site";
 
 const PHONE_COOKIE = "telefone_verificado";
@@ -35,7 +36,7 @@ export type LeadContact = {
 };
 
 export type LeadStepResult =
-  | { step: "code"; challengeId: string; phone: string; devCode?: string }
+  | { step: "code"; challengeId: string; phone: string; devCode?: string; channel: string }
   | { step: "done"; contact: LeadContact }
   | { step: "error"; error: string };
 
@@ -88,7 +89,7 @@ export async function startLead(input: LeadInput): Promise<LeadStepResult> {
   }
   const res = await sendOtp(phone, "lead", await requestIpHash());
   if (!res.ok) return { step: "error", error: OTP_ERROR_MESSAGE[res.error] };
-  return { step: "code", challengeId: res.challengeId, phone, devCode: res.devCode };
+  return { step: "code", challengeId: res.challengeId, phone, devCode: res.devCode, channel: res.channel };
 }
 
 /** Passo 2: confere o código e cria o contato */
@@ -200,6 +201,7 @@ async function createLead(
         text: `${d.name} quer falar sobre "${listing.title}". O telefone foi confirmado por código.\n\nVeja em ${SITE.url}/painel/leads`,
       });
     }
+    await notifyWhatsApp(recipient, "newLead", [d.name, listing.title, `${SITE.url}/painel/leads`], { lead_id: lead.id });
   }
 
   const showPhone = !listing.is_sample && listing.advertiserPhone;

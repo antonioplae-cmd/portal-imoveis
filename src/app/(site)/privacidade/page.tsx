@@ -13,6 +13,7 @@ export const metadata: Metadata = {
 const DATA: { what: string; why: string; basis: string }[] = [
   { what: "Nome, e-mail e senha (guardada cifrada)", why: "Criar e manter a conta, entrar no site, avisos sobre a conta", basis: "Execução de contrato (art. 7º, V)" },
   { what: "Celular confirmado por código", why: "Evitar contatos falsos, entregar o contato ao anunciante escolhido", basis: "Execução de contrato e consentimento para o contato (art. 7º, I e V)" },
+  { what: "Celular do anunciante, para avisos pelo WhatsApp", why: "Avisar sobre contatos novos, pedidos de visita e anúncios perto de sair do ar, só para quem liga os avisos", basis: "Consentimento (art. 7º, I), revogável a qualquer momento" },
   { what: "Mensagem e dados enviados no pedido de contato", why: "Repassar ao anunciante do imóvel, e só a ele", basis: "Consentimento (art. 7º, I)" },
   { what: "CRECI, documento e selfie de corretores", why: "Conferir o registro e evitar contas falsas", basis: "Legítimo interesse e prevenção à fraude (art. 7º, IX; art. 11, II, g)" },
   { what: "Nome, data de nascimento, CPF (guardado só como código irreversível), documento e selfie de quem agenda visita", why: "Confirmar a identidade antes de liberar o endereço e a visita", basis: "Prevenção à fraude e segurança (art. 11, II, g) e consentimento" },
@@ -30,7 +31,7 @@ const VENDORS: { who: string; what: string; where: string }[] = [
   { who: "Asaas", what: "Cobrança e pagamentos", where: "Brasil" },
   { who: "Anthropic", what: "Inteligência artificial: textos de anúncio e leitura da busca em linguagem natural. Não enviamos nome, telefone ou documentos.", where: "Estados Unidos" },
   { who: "Resend", what: "Envio de e-mails", where: "Estados Unidos" },
-  { who: "[PROVEDOR DE SMS]", what: "Envio do código de confirmação do celular", where: "[PAÍS]" },
+  { who: "Meta (WhatsApp Business)", what: "Envio do código de confirmação do celular e, para quem autoriza, de avisos aos anunciantes", where: "Estados Unidos e outros países" },
   { who: "[PROVEDOR DE ANTECEDENTES]", what: "Conferência de antecedentes, quando exigida", where: "Brasil" },
   { who: "OpenStreetMap", what: "Imagens do mapa (o seu navegador baixa direto deles)", where: "Reino Unido e outros países" },
   { who: "ViaCEP", what: "Busca de endereço pelo CEP no cadastro de anúncio", where: "Brasil" },
